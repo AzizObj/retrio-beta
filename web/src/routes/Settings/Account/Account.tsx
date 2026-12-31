@@ -73,8 +73,10 @@ const Account = ({ profile, dataExport }: Props) => {
                                 <RowButton icon={'replay'} label={t('USER_PROFILES_SWITCH_PROFILE')} href={'#/user-profiles'} />
                         }
                         {
-                            profile.auth !== null &&
+                            profile.auth !== null ?
                                 <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
+                                :
+                                <RowButton icon={'person-outline'} label={t('SIGN_IN_OLD')} href={'#/intro'} />
                         }
                     </div>
                 </div>

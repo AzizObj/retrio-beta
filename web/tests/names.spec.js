@@ -6,7 +6,7 @@ const { english, isUsed, own } = require('./interfaceStrings');
 
 // The app has a name of its own. The other one is said only where somebody brings a library from there, or is still signed in there.
 const SAYS_IT = [
-    'ADDON_CANTDETECT', 'LEAVE_ACCOUNT_DESC', 'START_MOVE', 'TRAKT_OLD', 'SETTINGS_ACCOUNT_DELETION_DESC', 'SETTINGS_ACCOUNT_DELETION_SUPPORTERS_DESC',
+    'ADDON_CANTDETECT', 'LEAVE_ACCOUNT_DESC', 'START_MOVE', 'SIGN_IN_OLD', 'SIGN_IN_EMAIL_TEXT', 'SIGN_IN_CREATE_ONE', 'SIGN_IN_CREATE', 'TRAKT_OLD', 'SETTINGS_ACCOUNT_DELETION_DESC', 'SETTINGS_ACCOUNT_DELETION_SUPPORTERS_DESC',
     'SETTINGS_PLAN_FREE_DESC', 'SETTINGS_IMPORT_ACCOUNT_DESC', 'WEBSITE_DATA_EXPORT_DESCRIPTION',
 ];
 const mayUse = (key) => SAYS_IT.includes(key) || key === 'MOVE' || key.startsWith('MOVE_');

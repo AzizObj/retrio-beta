@@ -157,7 +157,8 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(auth?.user?.email && accountAdmin ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON'))] : []),
                 row(PAGES.ACCOUNT, 'backup', t('BACKUP'), 'export import restore file', `${t('BACKUP_SAVE')} ${t('BACKUP_RESTORE')}`),
-                ...(auth === null ? [row(PAGES.ACCOUNT, 'move', t('MOVE'), `import transfer stremio nuvio library add-ons login signup account ${t('LOG_IN')}`, t('MOVE_BUTTON'))] : []),
+                ...(auth === null ? [row(PAGES.ACCOUNT, 'move', t('MOVE'), 'import transfer stremio nuvio library add-ons', t('MOVE_BUTTON'))] : []),
+                ...(auth === null ? [{ terms: [t('SIGN_IN_OLD'), t('LOG_IN'), t('SIGN_UP'), 'login', 'log in', 'signin', 'sign in', 'signup', 'sign up', 'account'], label: t('SIGN_IN_OLD'), page: PAGES.ACCOUNT }] : []),
                 ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'move', t('LEAVE_ACCOUNT'), 'guest local offline sign out move', t('LEAVE_ACCOUNT_BUTTON'))] : []),
                 ...(auth?.user && accountAdmin ? [
                     { terms: [`${t('SETTINGS_ACCOUNT_DELETION')} ${t('SETTINGS_DELETE_ACCOUNT')} delete remove close request`], label: t('SETTINGS_DELETE_ACCOUNT'), page: PAGES.ACCOUNT, row: 'deletion' },
