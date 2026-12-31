@@ -5,13 +5,13 @@ import type { LegalText } from './types';
 const terms: LegalText = {
     'en-US': {
         title: 'Terms of use',
-        short: 'Retrio is a player and a library, free for everybody. It holds no films of its own. What you play with it is your choice, and your responsibility.',
+        short: 'Retrio is a player and a library, free for everybody. Apart from a small shelf of free old films, it holds none of its own. What you play with it is your choice, and your responsibility.',
         parts: [
             {
                 title: 'What the app is',
                 text: [
-                    'Retrio shows information about films and series, and plays what you open. We do not host, sell or offer films.',
-                    'It is free software. Everybody may use, study, share and change it under its licence, which stands under Licenses in the settings.',
+                    'Retrio shows information about films and series, and plays what you open. We do not host or sell films, and we offer none apart from the free ones named below.',
+                    'It is free software. Everybody may use, study, share and change it under the licenses of its parts, which stand under Licenses in the settings.',
                 ],
             },
             {
@@ -52,13 +52,13 @@ const terms: LegalText = {
     },
     'ar-AR': {
         title: 'شروط الاستخدام',
-        short: 'Retrio مشغّل ومكتبة، ومجاني للجميع. لا يضم أفلامًا من عنده. وما تشغّله به اختيارك أنت ومسؤوليتك.',
+        short: 'Retrio مشغّل ومكتبة، ومجاني للجميع. لا يضم من عنده إلا رفًّا صغيرًا من الأفلام القديمة المجانية. وما تشغّله به اختيارك أنت ومسؤوليتك.',
         parts: [
             {
                 title: 'ما هو التطبيق',
                 text: [
-                    'يعرض Retrio معلومات عن الأفلام والمسلسلات، ويشغّل ما تفتحه. نحن لا نستضيف الأفلام ولا نبيعها ولا نقدّمها.',
-                    'وهو برنامج حر، يمكن للجميع استخدامه ودراسته ومشاركته وتعديله وفق رخصته، وتجدها في التراخيص ضمن الإعدادات.',
+                    'يعرض Retrio معلومات عن الأفلام والمسلسلات، ويشغّل ما تفتحه. نحن لا نستضيف الأفلام ولا نبيعها، ولا نقدّم منها إلا المجانية المذكورة أدناه.',
+                    'وهو برنامج حر، يمكن للجميع استخدامه ودراسته ومشاركته وتعديله وفق رخص أجزائه، وتجدها في التراخيص ضمن الإعدادات.',
                 ],
             },
             {

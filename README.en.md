@@ -17,8 +17,8 @@ This is an early version (0.9) for the first people who try it. You need Windows
 3. Choose where you watch from. "Just looking" opens free films at once, with nothing to set up, and "Stremio or
    Nuvio" brings your library along.
 
-Your library, your add-ons and the places where you stopped stay on your computer. A newer version installs over this one and
-keeps them. What you notice goes to [the issues](../../issues).
+Your library, your add-ons and the places where you stopped stay on your computer, unless you sign in with a Stremio account.
+A newer version installs over this one and keeps them. What you notice goes to [the issues](../../issues).
 
 ## What is in here
 
