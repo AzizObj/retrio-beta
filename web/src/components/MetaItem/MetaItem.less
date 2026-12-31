@@ -1,0 +1,337 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) './variables.less';
+
+// A card lights up as soon as it is pointed at, and goes out faster still, so two are never lit together.
+@light-up: 170ms cubic-bezier(0.2, 0.75, 0.25, 1);
+@go-out: 90ms ease-out;
+
+// How high the case rises.
+@rise: 0.4rem;
+
+// What is free under the case. A row or a wall says it, and a card that stands alone knows it itself.
+@room: ~"var(--label-room, calc(@{label-room} * var(--names-in-sight)))";
+
+.card {
+    --lit: 0;
+    --out: @go-out;
+
+    position: relative;
+    min-inline-size: 0;
+    // The tab behind the case, and the label under it, have their room from the start: nothing moves when they come.
+    padding-block: @tab-room @room;
+    overflow: visible;
+
+    // The shadows of the case lie behind the label and the tab. There are two, and only how much each is seen changes: a
+    // shadow that grows would be drawn again in every frame.
+    &::before, &::after {
+        content: '';
+        position: absolute;
+        inset: @tab-room 0 @room;
+        border-radius: 0.533rem;
+        box-shadow: 0 0.333rem 0.667rem rgba(0, 0, 0, 0.45);
+        pointer-events: none;
+    }
+
+    &::after {
+        box-shadow: 0 1.067rem 1.867rem rgba(0, 0, 0, 0.6);
+        opacity: var(--lit);
+        transition: opacity var(--out);
+    }
+
+    &.chosen, &:focus-within { --lit: 1; --out: @light-up; }
+    &.pointed { --lit: 1; --out: @light-up; }
+}
+
+.front {
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+}
+
+.case {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: ~"1 / var(--poster-shape-ratio)";
+    border-radius: 0.533rem;
+    outline: none;
+    overflow: visible;
+    transform: translateY(calc(@rise * -1 * var(--lit)));
+    transition: transform var(--out);
+
+    .landscape & { aspect-ratio: ~"1 / var(--landscape-shape-ratio)"; }
+    .square & { aspect-ratio: 1; }
+
+    // Only the keyboard draws a line around it. The mouse sees which one it is from the label.
+    &:focus-visible {
+        outline: 3px solid var(--foreground-color-primary);
+        outline-offset: 3px;
+    }
+
+    &:active { transform: scale(0.985); }
+}
+
+// It looks out from behind the case, so it never covers a letter of the poster.
+.tab {
+    position: absolute;
+    z-index: 1;
+    // It goes up together with the case, and a row cuts off what comes out of its top.
+    inset-block-start: @rise;
+    inset-inline-start: 0.8rem;
+    display: grid;
+    place-items: center;
+    block-size: 1.867rem;
+    min-inline-size: 2rem;
+    padding-inline: 0.6rem;
+    padding-block-end: 0.667rem;
+    border-radius: 0.4rem 0.4rem 0 0;
+    font: 700 0.867rem/1 'PlusJakartaSans', 'NoirArabic', sans-serif;
+    white-space: nowrap;
+    transform: translateY(calc(@rise * -1 * var(--lit)));
+    transition: transform var(--out);
+
+    &.new {
+        color: var(--signal-text);
+        background: var(--signal);
+    }
+
+    &.watched {
+        color: var(--background-color-primary);
+        background: var(--cream-bottom);
+    }
+
+    .check {
+        inline-size: 0.867rem;
+        block-size: 0.867rem;
+        color: currentColor;
+    }
+}
+
+// The slot that the label comes out of. What is still inside the case is cut off here.
+.drawer {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-start: calc(100% - @room - @rise);
+    block-size: calc(@room + @rise);
+    overflow: clip;
+    overflow-clip-margin: 0;
+    pointer-events: none;
+}
+
+.label {
+    .cream-face(2px);
+    overflow: visible;
+
+    // The case touches it, and leaves a little shade at its top.
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0, transparent 0.467rem), linear-gradient(180deg, var(--foreground-color-primary) 0%, var(--cream-bottom) 100%);
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.133rem;
+    margin-inline: 0.4rem;
+    padding: 0.733rem 0.667rem 0.533rem;
+    border-radius: 0 0 0.667rem 0.667rem;
+    text-align: start;
+    opacity: var(--lit);
+    transform: translateY(calc(-100% * (1 - var(--lit))));
+    transition: transform var(--out), opacity var(--out);
+}
+
+// In the middle of the poster. Around it the poster opens the title as everywhere.
+.middle {
+    position: absolute;
+    z-index: 4;
+    inset: @tab-room 0 @room;
+    display: grid;
+    place-items: center;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.go-on {
+    // Large enough to hit without aiming, and never so large that it hides a face.
+    inline-size: ~"clamp(3.2rem, 34%, 5.6rem)";
+    border-radius: 50%;
+    box-shadow: 0 0.533rem 1.333rem rgba(0, 0, 0, 0.55), 0 0 0 0.267rem rgba(0, 0, 0, 0.28);
+    outline: none;
+    overflow: visible;
+    opacity: var(--lit);
+    transform: translateY(calc(@rise * -1 * var(--lit))) scale(calc(0.86 + 0.14 * var(--lit)));
+    transition: transform var(--out), opacity var(--out);
+
+    .pointed &, &:focus-visible { pointer-events: auto; }
+
+    &:hover, &:focus-visible { transform: translateY(calc(@rise * -1)) scale(1.07); }
+    &:active { transform: translateY(calc(@rise * -1)) scale(0.97); }
+
+    &:focus-visible {
+        // There for the keyboard, even while the mouse stands on another card.
+        opacity: 1;
+        outline: 3px solid var(--foreground-color-primary);
+        outline-offset: 4px;
+    }
+}
+
+.name {
+    .whole-letters();
+    --lines: 2;
+    --smallest-fit: 0.8;
+
+    display: block;
+    font-size: calc(1rem * var(--fit, 1));
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: -webkit-match-parent;
+    overflow-wrap: anywhere;
+    color: inherit;
+}
+
+// The room of the line under the name goes to the name.
+.label:not(:has(.caption)) .name {
+    --lines: 3;
+}
+
+.caption {
+    .cut-at-the-side();
+    display: block;
+    min-inline-size: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    white-space: nowrap;
+    color: color-mix(in srgb, currentColor 76%, transparent);
+}
+
+// Time runs from the left in every language.
+.bar {
+    display: block;
+    flex: none;
+    block-size: 0.333rem;
+    margin-block-end: 0.267rem;
+    border-radius: 1rem;
+    direction: ltr;
+    background: color-mix(in srgb, var(--background-color-primary) 24%, transparent);
+    overflow: hidden;
+
+    .played {
+        display: block;
+        block-size: 100%;
+        border-radius: inherit;
+        // The color of a theme can be nearly as light as the label.
+        background: color-mix(in srgb, var(--signal) 78%, var(--background-color-primary));
+        transform-origin: 0 50%;
+    }
+}
+
+.menu-place {
+    position: absolute;
+    z-index: 3;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+
+    button {
+        display: block;
+        inline-size: 1px;
+        block-size: 1px;
+    }
+}
+
+// Only one is lit: the one under the mouse, then the one that the keyboard is on, then the chosen one. The chosen one gets its
+// light back a moment later, or it would flash while the mouse crosses the space between two others.
+[data-cards]:has(.pointed) .card:not(.pointed),
+[data-cards]:has(.card :focus-visible) .chosen:not(.pointed):not(:has(:focus-visible)) {
+    --lit: 0;
+    --out: @go-out;
+}
+
+.chosen:not(.pointed) .case, .chosen:not(.pointed)::after, .chosen:not(.pointed) .drawer, .chosen:not(.pointed) .label {
+    transition-delay: 140ms;
+}
+
+[data-cards]:has(.pointed) .chosen .case, [data-cards]:has(.pointed) .chosen::after, [data-cards]:has(.pointed) .chosen .drawer, [data-cards]:has(.pointed) .chosen .label {
+    transition-delay: 0ms;
+}
+
+// A click leaves the focus behind on a card, but only the keyboard means it.
+.card:focus-within:not(:has(:focus-visible)):not(.pointed):not(.chosen) {
+    --lit: 0;
+    --out: @go-out;
+}
+
+.name-on-page() {
+    color: var(--foreground-color-primary);
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+
+    .bar { background: color-mix(in srgb, var(--foreground-color-primary) 20%, transparent); }
+    .played { background: var(--signal); }
+}
+
+// A name that is always in sight is written on the page, and the one card that is lit has it on its cream label.
+.name-in-sight() {
+    .card:not(.pointed):not(.chosen):not(:has(:focus-visible)) .label,
+    [data-cards]:has(.pointed) .card:not(.pointed) .label,
+    [data-cards]:has(.card :focus-visible) .chosen:not(.pointed):not(:has(:focus-visible)) .label { .name-on-page(); }
+}
+
+:global(html:not([data-ui-names="hover"])) { .name-in-sight(); }
+
+// Names that are out of sight have no room kept for them: the label comes up over the foot of the poster, and goes back
+// under its edge. It takes no press: under it the poster is still there to be pressed.
+@media (hover: hover) {
+    :global(html[data-ui-names="hover"]) .card:not(.named) {
+        .drawer {
+            z-index: 3;
+            inset-block: auto @room;
+            block-size: auto;
+            border-radius: 0 0 0.533rem 0.533rem;
+            transform: translateY(calc(@rise * -1 * var(--lit)));
+            transition: transform var(--out);
+        }
+
+        .label {
+            margin-inline: 0;
+            border-radius: inherit;
+            background: linear-gradient(180deg, var(--foreground-color-primary) 0%, var(--cream-bottom) 100%);
+            transform: translateY(calc(100% * (1 - var(--lit))));
+            pointer-events: none;
+        }
+    }
+}
+
+// A wall where the names tell the titles apart has them in sight whatever the setting is.
+.named {
+    &:not(.pointed):not(.chosen):not(:has(:focus-visible)) .label,
+    [data-cards]:has(.pointed) &:not(.pointed) .label,
+    [data-cards]:has(.card :focus-visible) &.chosen:not(.pointed):not(:has(:focus-visible)) .label { .name-on-page(); }
+}
+
+// A finger has nothing to point with.
+@media (hover: none) {
+    .name-in-sight();
+
+    .go-on {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .case, .card::after, .tab, .drawer, .label, .go-on { transition: none !important; }
+}
+
+:global(html[data-ui-motion="off"]) {
+    .case, .card::after, .tab, .drawer, .label, .go-on { transition: none !important; }
+}

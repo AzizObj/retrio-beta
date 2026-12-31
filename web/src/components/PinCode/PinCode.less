@@ -1,0 +1,102 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.pin-code {
+    --box: var(--pin-box, 6.933rem);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: visible;
+
+    &.small {
+        --box: 3.6rem;
+
+        align-items: flex-start;
+        padding-inline: 6px; // For the line around the first box and the last one: what it stands in cuts it off otherwise.
+    }
+}
+
+.boxes {
+    position: relative;
+    display: flex;
+    gap: calc(var(--box) * 0.173);
+    overflow: visible;
+}
+
+.box {
+    .sunken();
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--box) * 0.5);
+    font-weight: 600;
+    color: var(--foreground-color-primary);
+    inline-size: var(--box);
+    block-size: calc(var(--box) * 1.192);
+    border-radius: calc(var(--box) * 0.23);
+    overflow: visible;
+
+    // The dot of a number, and the line around the box that waits for one. Both only come into sight.
+    &::before, &::after {
+        content: '';
+        position: absolute;
+        opacity: 0;
+        transition: opacity @press, transform @press;
+    }
+
+    &::before {
+        inset: 0;
+        inline-size: 25%;
+        aspect-ratio: 1;
+        margin: auto;
+        border-radius: 50%;
+        background-color: var(--foreground-color-primary);
+        transform: scale(0.4);
+    }
+
+    &::after {
+        inset: -6px;
+        border: 3px solid var(--foreground-color-primary);
+        border-radius: calc(var(--box) * 0.23 + 6px);
+    }
+
+    &.filled::before {
+        opacity: 1;
+        transform: none;
+    }
+
+    &.current::after {
+        opacity: 1;
+    }
+}
+
+.input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: 1.067rem;
+    caret-color: transparent;
+    opacity: 0;
+}
+
+.error {
+    .room-under-the-last-line();
+
+    min-block-size: 1.5lh;
+    padding-block-start: 1.067rem;
+    font-size: 1.267rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--warning-color);
+}
+
+.small .error {
+    min-block-size: 0;
+    padding-block-start: 0.533rem;
+    font-size: 1.067rem;
+}

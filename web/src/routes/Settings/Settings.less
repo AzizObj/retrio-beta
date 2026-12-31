@@ -1,0 +1,101 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.settings-content {
+    display: flex;
+    block-size: 100%;
+    inline-size: 100%;
+}
+
+.pane {
+    min-inline-size: 0;
+}
+
+// The rack stays where it is, and the open page scrolls beside it.
+@media (min-width: (@xsmall + 1)) {
+    .settings-content {
+        padding-inline: 3.733rem 4.8rem;
+    }
+
+    .side {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        inline-size: 36.267rem;
+        padding-block-start: 3.733rem;
+    }
+
+    .name {
+        flex: none;
+        padding-block: 0.2em;
+        margin-block: -0.2em calc(2.667rem - 0.2em);
+        font: 500 4rem/1 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+    }
+
+    .rack {
+        flex: 1;
+        min-block-size: 0;
+        padding-block-end: max(1.6rem, var(--floating-nav-clearance, 0rem));
+    }
+
+    .main {
+        position: relative;
+        flex: 1;
+        min-inline-size: 0;
+        overflow: visible;
+    }
+
+    .search {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: 4rem;
+        inset-inline-end: 0;
+        inline-size: 22rem;
+    }
+
+    .pane {
+        block-size: 100%;
+        overflow: visible;
+    }
+}
+
+@media (min-width: (@xsmall + 1)) and (max-width: @medium) {
+    .settings-content {
+        padding-inline-end: 2.857rem;
+    }
+}
+
+@media (min-width: (@xsmall + 1)) and (max-width: @small) {
+    .side {
+        inline-size: 8.533rem;
+    }
+
+    // The name of the page says enough beside a rack of symbols.
+    .name {
+        display: none;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .main {
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    .pane {
+        block-size: 100%;
+        padding: 1.6rem 2rem max(4rem, var(--floating-nav-clearance, 0rem));
+        scroll-padding-block-end: var(--floating-nav-clearance, 0rem);
+        overflow-y: auto;
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .pane {
+        padding: 0.25rem 1.25rem max(2rem, var(--floating-nav-clearance, 0rem));
+        scroll-padding-block-end: var(--floating-nav-clearance, 0rem);
+    }
+}

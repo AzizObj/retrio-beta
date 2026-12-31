@@ -1,0 +1,61 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '../variables.less';
+
+.background {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    .image {
+        position: absolute;
+        inset: 0;
+        opacity: 0.62;
+    }
+
+    .tint {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background:
+            linear-gradient(calc(90deg * var(--reading-direction)), color-mix(in srgb, @scrim-color 94%, transparent) 0%, color-mix(in srgb, @scrim-color 86%, transparent) 22%, color-mix(in srgb, @scrim-color 60%, transparent) 40%, color-mix(in srgb, @scrim-color 20%, transparent) 58%, color-mix(in srgb, @scrim-color 0%, transparent) 70%),
+            linear-gradient(0deg, color-mix(in srgb, @scrim-color 90%, transparent) 0%, color-mix(in srgb, @scrim-color 40%, transparent) 26%, color-mix(in srgb, @scrim-color 0%, transparent) 46%),
+            linear-gradient(180deg, color-mix(in srgb, @scrim-color 55%, transparent) 0%, color-mix(in srgb, @scrim-color 0%, transparent) 18%);
+    }
+}
+
+@media @mobile {
+    .background {
+        .image {
+            opacity: 0.4;
+        }
+
+        .tint {
+            background:
+                linear-gradient(0deg, color-mix(in srgb, @scrim-color 96%, transparent) 0%, color-mix(in srgb, @scrim-color 70%, transparent) 40%, color-mix(in srgb, @scrim-color 30%, transparent) 70%, color-mix(in srgb, @scrim-color 45%, transparent) 100%);
+        }
+    }
+}
+
+// The picture is the page here, so only the corner with the text gets darker.
+@media @desktop {
+    .background {
+        .image {
+            opacity: 1;
+        }
+
+        .tint {
+            background:
+                radial-gradient(ellipse 75% 95% at 0% 100%, color-mix(in srgb, @scrim-color 92%, transparent) 0%, color-mix(in srgb, @scrim-color 78%, transparent) 32%, color-mix(in srgb, @scrim-color 38%, transparent) 62%, transparent 100%),
+                linear-gradient(0deg, color-mix(in srgb, @scrim-color 80%, transparent) 0%, color-mix(in srgb, @scrim-color 28%, transparent) 24%, transparent 46%),
+                linear-gradient(180deg, color-mix(in srgb, @scrim-color 55%, transparent) 0%, transparent 18%);
+        }
+    }
+}
+

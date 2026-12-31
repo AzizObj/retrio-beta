@@ -1,0 +1,18 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.addon-details-modal-container {
+    .addon-details-container, .addon-details-message-container {
+        width: 40rem;
+        max-width: 100%;
+        color: var(--foreground-color-primary);
+    }
+
+    // The configure key stands beside the main one, so there is one main key.
+    .configure-button + .install-button { .main-key(); }
+
+    .uninstall-button {
+        .raised-key();
+    }
+}

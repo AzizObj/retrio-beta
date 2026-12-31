@@ -1,0 +1,45 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.34);
+}
+.paused {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 1.733rem;
+    inset-inline-start: var(--player-gutter);
+    bottom: calc(var(--above-the-bar) + 0.533rem);
+    overflow: visible;
+    img { width: 8.8rem; }
+    &::before, &::after {
+        content: 'z';
+        position: absolute;
+        inset-inline-start: 8.4rem;
+        top: -1.333rem;
+        font: 600 1.267rem NoirClassic, serif;
+    }
+    &::after { inset-inline-start: 9.733rem; top: -2.533rem; }
+    div { overflow: visible; }
+    strong, small { .whole-letters(); }
+    strong { display: block; font: 500 3.2rem/1.1 NoirClassic, NoirArabic, sans-serif; }
+    small { display: block; margin-block-start: 0.667rem; font-size: 1.267rem; }
+}
+// It stands in the middle of the side that the time goes to, and the time of a film runs the same way in every language.
+.jump {
+    position: absolute;
+    top: 50%;
+    left: 21.56%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    img { display: block; width: 8.8rem; margin-inline: auto; margin-block-end: 0.8rem; }
+    bdi { display: block; font: 700 2.667rem/1.1 NoirTechnical, monospace; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8); }
+    &.forward {
+        left: 78.44%;
+        img { transform: scaleX(-1); }
+    }
+}

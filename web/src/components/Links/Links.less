@@ -1,0 +1,64 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/content-variables.less';
+@import (reference) '~stremio/common/parts.less';
+
+.links {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 1.125rem 1.25rem;
+    overflow: visible;
+
+    // The label and the keys of every group stand in the columns of the whole.
+    .group {
+        display: contents;
+    }
+
+    .label {
+        .whole-letters();
+        min-width: 3.5rem;
+        white-space: nowrap;
+        font-size: 1rem;
+        line-height: 1.4;
+        font-weight: 600;
+        color: var(--text-dim);
+    }
+
+    .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+        overflow: visible;
+    }
+
+    .key {
+        .cut-at-the-side();
+        .raised-key(2px);
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 2.267rem;
+        max-width: 100%;
+        padding: 0 0.933rem;
+        border-radius: 0.667rem;
+        font-size: 0.933rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    &.centered {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 0.625rem 0;
+
+        .keys {
+            justify-content: center;
+        }
+
+        .group + .group .label {
+            margin-top: 0.875rem;
+        }
+    }
+}

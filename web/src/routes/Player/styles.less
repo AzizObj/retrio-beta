@@ -1,0 +1,127 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+:import('~stremio/components/Slider/styles.less') {
+    active-slider-within: active-slider-within;
+}
+
+.player-container {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--foreground-color-primary);
+    background: var(--ground-deep);
+    --player-gutter: 4.8rem;
+    --above-the-bar: calc(13.867rem + var(--safe-area-inset-bottom));
+
+    .layer { position: absolute; inset: 0; }
+    // The notes stand over the shade of the bars.
+    .indicator-layer, .resume-note-layer { z-index: 3; }
+    .indicator-layer { top: auto; bottom: var(--above-the-bar); pointer-events: none; }
+    .resume-note-layer {
+        inset: auto;
+        inset-inline-start: var(--player-gutter);
+        bottom: var(--above-the-bar);
+        max-width: calc(100% - 2 * var(--player-gutter));
+        transition: transform 200ms ease-out;
+    }
+    // One that stays for longer keeps away from the subtitles.
+    &.overlayHidden .resume-note-layer:not(.over-the-words) { transform: translateY(calc(var(--above-the-bar) - 4.8rem)); }
+    .buffering-layer { pointer-events: none; }
+}
+
+.nav-bar-layer, .control-bar-layer {
+    position: absolute;
+    z-index: 2;
+    transition: opacity @press;
+    overflow: visible;
+    &::before {
+        position: absolute;
+        inset-inline: 0;
+        z-index: -1;
+        content: '';
+        pointer-events: none;
+    }
+}
+
+.nav-bar-layer {
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.867rem var(--player-gutter) 0;
+    pointer-events: none;
+
+    &::before {
+        top: 0;
+        height: 13.333rem;
+        background: linear-gradient(rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0.38) 38%, rgba(0, 0, 0, 0.1) 74%, transparent);
+    }
+    .back {
+        .flat-key();
+        display: grid;
+        place-items: center;
+        width: 3.467rem;
+        height: 3.467rem;
+        margin-inline: -0.933rem auto;
+        pointer-events: auto;
+    }
+    .back-icon { width: 2rem; height: 2rem; transform: scaleX(var(--reading-direction)); }
+    bdi { font-weight: 600; color: var(--text-dim); }
+    time { padding: 0; font: 500 1.4rem NoirTechnical, NoirArabic, sans-serif; color: inherit; }
+}
+
+.control-bar-layer::before {
+    bottom: 0;
+    height: 28rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.7) 26%, rgba(0, 0, 0, 0.36) 54%, rgba(0, 0, 0, 0.1) 80%, transparent);
+}
+
+html:not(.active-slider-within) {
+    .overlayHidden { cursor: none; }
+    .overlayHidden .nav-bar-layer, .control-bar-layer.hidden {
+        opacity: 0;
+        pointer-events: none;
+        .back { pointer-events: none; }
+    }
+}
+
+@media (max-width: 1300px) {
+    .player-container { --player-gutter: 2.5rem; }
+}
+@media (max-height: 720px) {
+    .player-container { --above-the-bar: 10.567rem; }
+    .nav-bar-layer { padding-block-start: 0.667rem; }
+    .player-container .control-bar-layer { padding-block-end: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-container * { transition: none !important; animation: none !important; }
+}
+
+.moments {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+    --moment-bottom: var(--above-the-bar);
+
+    // The order is the priority. Each note keeps its own timeout while covered.
+    .player-container & > * ~ * { display: none; }
+    [role='button'] { pointer-events: auto; }
+}
+.feedback {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+}
+.overlayHidden .moments { --moment-bottom: 4.8rem; }
+// A low window has no room for both, and this one goes at once.
+@media (max-height: 800px) {
+    .player-container:has([data-jump]) .moments { visibility: hidden; }
+}
+

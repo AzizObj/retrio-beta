@@ -1,0 +1,203 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.page {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 59.333fr) minmax(0, 68.667fr);
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.933rem;
+    min-block-size: 0;
+    // The start has room for the ring around a chosen tile.
+    margin-inline-start: -0.8rem;
+    padding-block: min(5.733rem, 6vh) max(2.4rem, var(--floating-nav-clearance, 0rem));
+    padding-inline: 0.8rem 6.4rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    > * {
+        flex: none;
+    }
+}
+
+.heading {
+    margin-block-end: 0.133rem;
+    font-size: 1.333rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+}
+
+.cassettes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.933rem;
+    margin-block-end: 1.067rem;
+    overflow: visible;
+}
+
+.tile {
+    .focus-ring();
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 176 / 158;
+    border-radius: 1.467rem;
+    background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--key-light);
+    overflow: visible;
+    transition: transform @press;
+
+    // The chosen one lies in a dark place with a cream ring around it.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: var(--ground-deep);
+        box-shadow: 0 0 0 3px var(--background-color-primary), 0 0 0 6px var(--foreground-color-primary);
+        opacity: 0;
+        transition: opacity @press;
+    }
+
+    &.chosen::before {
+        opacity: 1;
+    }
+
+    &:hover .cassette {
+        transform: translateY(-3%);
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        outline-offset: 8px;
+    }
+}
+
+.cassette {
+    position: relative;
+    inline-size: 96%;
+    aspect-ratio: 142 / 108;
+    transition: transform @press;
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    min-block-size: 6.4rem;
+    padding-block: 1.067rem;
+    padding-inline: 1.733rem 1.333rem;
+    border-radius: 1.467rem;
+    background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--key-light);
+}
+
+.words {
+    flex: 1;
+    min-inline-size: 0;
+
+    .title {
+        display: flex;
+        align-items: center;
+        gap: 0.667rem;
+        font-size: 1.333rem;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--foreground-color-primary);
+    }
+
+    .text {
+        font-size: 1.067rem;
+        font-weight: 500;
+        line-height: 1.45;
+        color: var(--text-dim);
+    }
+}
+
+.line-keys {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.8rem;
+    max-inline-size: 62%;
+    overflow: visible;
+}
+
+.small-key {
+    .key-size();
+    .raised-key();
+
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.933rem;
+    margin-block-start: 1.067rem;
+    padding-block-end: 1.6rem;
+    overflow: visible;
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 4.267rem;
+    font-size: 1.2rem;
+    white-space: nowrap;
+
+    &.main {
+        .main-key();
+
+        min-inline-size: 10.6rem;
+        font-size: 1.4rem;
+    }
+
+    &.end {
+        margin-inline-start: auto;
+    }
+}
+
+@media (max-width: @medium) {
+    .side {
+        padding-inline-end: 3.2rem;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .page {
+        display: block;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .side {
+        margin: 0;
+        padding-block-start: 0.8rem;
+        padding-inline: 2.667rem;
+        overflow: visible;
+    }
+}

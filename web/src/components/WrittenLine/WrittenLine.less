@@ -1,0 +1,31 @@
+// Copyright (C) 2026 The Noir Authors
+
+.written-line {
+    --lines: 1;
+
+    display: block;
+    white-space: pre;
+    color: transparent;
+
+    // An empty line is as high as a written one.
+    &::before {
+        content: '\200b';
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        padding: inherit;
+        font: inherit;
+        text-align: inherit;
+        color: var(--foreground-color-primary);
+        caret-color: var(--foreground-color-primary);
+        cursor: text;
+
+        &::placeholder {
+            color: var(--text-faint);
+        }
+    }
+}

@@ -1,0 +1,80 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+@side-height: 48rem;
+@side-gap: 2.667rem;
+
+.drawer {
+    .raised-plate(0);
+    --spatial-navigation-contain: contain;
+    z-index: 5;
+    position: absolute;
+    inset-inline-end: @side-gap;
+    bottom: var(--above-the-bar);
+    width: min(33.333rem, 94%);
+    max-height: calc(100% - var(--above-the-bar) - 1.067rem);
+    padding: 1.867rem 2rem 1.6rem;
+    border-radius: 2.133rem;
+    color: var(--foreground-color-primary);
+    overflow: auto;
+    font-variant-numeric: tabular-nums;
+    animation: enter 180ms ease-out;
+    overscroll-behavior: contain;
+
+    & > div { overflow: visible; }
+    h2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-block-end: 1.2rem;
+        font: 500 2.667rem/1.1 NoirClassic, NoirArabic, sans-serif;
+        overflow: visible;
+    }
+    // The episodes and the details come from the side and end above the bar. It is only as long as what is in it, and its
+    // top stays where it is, so the buttons there do not move away from the pointer. Only the list in it moves.
+    &.side {
+        display: flex;
+        flex-direction: column;
+        top: max(1.067rem, calc(100% - var(--above-the-bar) - @side-height));
+        bottom: auto;
+        width: min(30rem, 94%);
+        max-height: min(@side-height, calc(100% - var(--above-the-bar) - 1.067rem));
+        padding: 1.6rem 1.467rem 0;
+        overflow: hidden;
+        animation: slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+        h2 { font-size: 2.133rem; }
+    }
+    // As long as in usePanelLeaving.ts.
+    &.leaving { pointer-events: none; animation: slide-out 200ms ease-in forwards; }
+    &.mini { inset-inline-end: 1rem; bottom: 5rem; max-height: calc(100% - 6rem); padding: 1rem; }
+}
+
+@keyframes enter {
+    from { opacity: 0; transform: translateX(calc(1.6rem * var(--reading-direction))); }
+}
+
+@keyframes slide-in {
+    from { transform: translateX(calc((100% + @side-gap) * var(--reading-direction))); }
+}
+
+@keyframes slide-out {
+    to { transform: translateX(calc((100% + @side-gap) * var(--reading-direction))); }
+}
+
+@media (max-width: 1100px) {
+    .drawer { width: min(30rem, 94%); inset-inline-end: 1rem; }
+}
+
+@media (max-height: 720px) {
+    .drawer:not(.side) {
+        padding: 1rem 1.333rem;
+        h2 { font-size: 2rem; margin-block-end: 0.667rem; }
+    }
+    .drawer.side { padding: 0.933rem 1.2rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .drawer, .drawer.side, .drawer * { animation: none; transition: none; }
+    .drawer.leaving { visibility: hidden; }
+}

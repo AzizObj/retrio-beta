@@ -1,0 +1,503 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaRow/styles.less';
+@import (reference) '~stremio/components/MetaItem/variables.less';
+
+// Everything on the shelf moves together: it sets off gently, so the eye goes along, and comes to rest without a jolt.
+@slide: 420ms cubic-bezier(0.35, 0, 0.15, 1);
+
+.shelves {
+    --page-inset: 3.733rem;
+    --page-end: 4.8rem;
+    // The cover of the open tape stands higher than the tapes around it.
+    --cover: 17.667rem;
+    --rise: 2.133rem;
+    --tape-height: calc(var(--cover) * var(--poster-shape-ratio) - var(--rise));
+    --board: 1.333rem;
+
+    container: poster-wall / inline-size;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+
+    &.small {
+        --cover: 14.286rem;
+        --rise: 0.933rem;
+    }
+}
+
+.head {
+    .page-head();
+}
+
+.page-title {
+    .page-title();
+}
+
+.select {
+    flex: 0 1 auto;
+    min-inline-size: 11rem;
+    inline-size: 14.667rem;
+}
+
+.ruler {
+    flex: none;
+    margin-inline: var(--page-inset) var(--page-end);
+}
+
+.page {
+    flex: 1;
+    min-block-size: 0;
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.rows {
+    padding-block: 3.733rem calc(2.133rem + var(--floating-nav-clearance, 0rem));
+    scroll-padding-block-start: 3.733rem;
+    scroll-snap-type: y mandatory;
+}
+
+.shelf {
+    position: relative;
+    block-size: calc(var(--tape-height) + var(--board));
+    overflow: visible;
+    scroll-snap-align: start;
+
+    &:not(:last-child) {
+        margin-block-end: 2.667rem;
+    }
+}
+
+.board {
+    .shelf-board();
+
+    position: absolute;
+    inset-inline: -2.133rem;
+    inset-block-end: 0;
+    block-size: var(--board);
+}
+
+// What slides past an end of the shelf is cut there. The outline of a cover at its start is not.
+.row {
+    position: relative;
+    display: flex;
+    gap: 0.533rem;
+    block-size: var(--tape-height);
+    overflow: clip;
+    overflow-clip-margin: 3rem;
+    clip-path: inset(-2.667rem calc(-0.467rem * (1 - var(--reading-direction))) 0 calc(-0.467rem * (1 + var(--reading-direction))));
+}
+
+.tape {
+    .focus-ring(-3px);
+
+    position: relative;
+    flex: none;
+    inline-size: calc((100% - 0.533rem * (var(--count) - 1)) / var(--count));
+    block-size: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0.4rem 0.8rem;
+    border-radius: 0.667rem 0.667rem 0.2rem 0.2rem;
+    background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--key-light), inset 0 0 0 1px var(--hair);
+    transform: translateX(calc(var(--shift) * var(--reading-direction)));
+    // Its poster is the cover that comes back, so it shows itself only when the cover is nearly there.
+    transition: transform @slide, opacity 200ms 220ms ease-out, visibility 0s;
+
+    &.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transition: transform @slide, opacity 140ms ease-out, visibility 0s;
+    }
+
+    &.out {
+        visibility: hidden;
+        opacity: 0;
+        transition: transform @slide, opacity @slide, visibility 0s 420ms;
+    }
+}
+
+// The poster has the width of the tape, and is as high as that makes it. Only on a low shelf does it give a little of its
+// height to a long name.
+.front {
+    position: relative;
+    flex: 0 1 auto;
+    min-block-size: 0;
+    inline-size: 100%;
+    aspect-ratio: ~"1 / var(--poster-shape-ratio)";
+    overflow: visible;
+    --case-radius: 0.4rem;
+}
+
+.new {
+    position: absolute;
+    inset-block-start: 0.533rem;
+    inset-inline-end: 0.533rem;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.733rem;
+    block-size: 1.733rem;
+    padding-inline: 0.4rem;
+    border-radius: 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--background-color-primary);
+    background-color: var(--foreground-color-primary);
+}
+
+.foot {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0.8rem 0.4rem 0;
+    text-align: start;
+    overflow: visible;
+}
+
+.name {
+    --lines: 5;
+    // Small enough for the longest word of a name, which never breaks.
+    --smallest-fit: 0.6;
+
+    flex: none;
+    display: block;
+    font: 500 calc(1.367rem * var(--fit, 1))/1.06 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+    text-align: -webkit-match-parent;
+    // The tops and the tails of the letters are higher than the line.
+    padding-block: 0.14em;
+    margin-block: -0.14em;
+    overflow-wrap: anywhere;
+}
+
+.state {
+    flex: none;
+    margin-block-start: auto;
+    padding-block-start: 0.4rem;
+    overflow: visible;
+}
+
+.left {
+    .whole-letters();
+
+    display: flex;
+    align-items: center;
+    gap: 0.333rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--foreground-color-primary) 78%, transparent);
+    white-space: nowrap;
+}
+
+.check {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: currentColor;
+}
+
+// Time runs from the left in every language.
+.progress {
+    display: block;
+    flex: none;
+    block-size: 0.333rem;
+    margin-block-start: 0.533rem;
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 18%, transparent);
+
+    .played {
+        display: block;
+        block-size: 100%;
+        border-radius: inherit;
+        background-color: var(--signal);
+        transform-origin: 0 50%;
+    }
+}
+
+.edge {
+    position: absolute;
+    z-index: 2;
+    inset-block: -0.267rem 0;
+    inline-size: 6rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity @slide;
+
+    &.cut {
+        opacity: 1;
+    }
+
+    &.at-start {
+        inset-inline-start: -0.933rem;
+        background: linear-gradient(calc(-90deg * var(--reading-direction)), transparent 0%, var(--background-color-primary) 92%);
+    }
+
+    &.at-end {
+        // The last pixel of a cut tape can lie half outside the row.
+        inset-inline-end: -1px;
+        background: linear-gradient(calc(90deg * var(--reading-direction)), transparent 0%, var(--background-color-primary) 92%);
+    }
+}
+
+.open {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: calc(-1 * var(--rise));
+    display: flex;
+    block-size: calc(var(--cover) * var(--poster-shape-ratio));
+    padding-inline-start: 0.667rem;
+    overflow: visible;
+
+    &.leaving {
+        z-index: 1;
+        pointer-events: none;
+    }
+}
+
+// Where the poster of its tape stands, as large as that poster.
+.as-tape(@place) {
+    transform: translate(calc((@place - 0.267rem) * var(--reading-direction)), calc(var(--rise) + 0.4rem)) scale(var(--small));
+}
+
+.cover {
+    position: relative;
+    flex: none;
+    inline-size: var(--cover);
+    block-size: 100%;
+    border-radius: 0.533rem;
+    box-shadow: 0 1.333rem 2.667rem rgba(0, 0, 0, 0.65);
+    transform-origin: calc(50% - 50% * var(--reading-direction)) 0;
+    transition: transform @slide;
+
+    .leaving & { .as-tape(var(--home)); }
+
+    &:focus-visible {
+        outline: 3px solid var(--foreground-color-primary);
+        outline-offset: 3px;
+    }
+}
+
+.details {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 2.667rem 0;
+    padding-inline: 2.667rem 2.267rem;
+    overflow: visible;
+    transition: opacity 240ms 170ms ease-out, transform 300ms 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    .leaving & {
+        opacity: 0;
+        transition: opacity 110ms ease-out;
+    }
+}
+
+// The cover grows out of the poster, and then the words come from behind it.
+@starting-style {
+    .open:not(.leaving) .cover { .as-tape(var(--from)); }
+
+    .open:not(.leaving) .details {
+        opacity: 0;
+        transform: translateX(calc(-1.067rem * var(--reading-direction)));
+    }
+}
+
+.title {
+    --lines: 2;
+    --lines-of-small: 3;
+    --smallest-fit: 0.6;
+
+    text-align: -webkit-match-parent;
+    padding-block: 0.2em;
+    margin-block: -0.2em calc(1.2rem - 0.2em);
+    font: 500 calc(3.733rem * var(--fit, 1))/1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+    overflow-wrap: anywhere;
+}
+
+.facts {
+    display: flex;
+    gap: 1.2rem;
+    font-size: 1.067rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--foreground-color-primary) 84%, transparent);
+    white-space: nowrap;
+
+    span {
+        flex: none;
+        font: inherit;
+        color: inherit;
+        unicode-bidi: isolate;
+    }
+
+    .genres {
+        .cut-at-the-side();
+        flex: 0 1 auto;
+        min-inline-size: 0;
+    }
+}
+
+.scores {
+    --imdb-height: 1.867rem;
+    --imdb-size: 2.133rem;
+    --imdb-gap: 0.4rem;
+    --scores-gap: 1.333rem;
+
+    // One line: what does not fit into it would push the keys off the shelf.
+    max-block-size: var(--imdb-height);
+    overflow-y: clip;
+    margin-block-start: 0.533rem;
+    font-size: 1.133rem;
+    font-weight: 700;
+    color: var(--foreground-color-primary);
+}
+
+.open .progress {
+    block-size: 0.533rem;
+    margin-block-start: 1.2rem;
+}
+
+.caption {
+    display: flex;
+    align-items: center;
+    gap: 0.467rem;
+    margin-block-start: 0.8rem;
+    font-size: 1.067rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+}
+
+.keys {
+    display: flex;
+    align-items: center;
+    gap: 0.933rem;
+    margin-block-start: 1.6rem;
+    overflow: visible;
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+
+    .main {
+        .key-size();
+        .main-key();
+
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .more {
+        .raised-key();
+
+        display: grid;
+        place-items: center;
+        inline-size: 3.467rem;
+        block-size: 3.467rem;
+        border-radius: 1.067rem;
+    }
+}
+
+.small {
+    .name {
+        --lines: 3;
+
+        font-size: calc(1.2rem * var(--fit, 1));
+    }
+
+    .details {
+        padding-block-start: 1.6rem;
+        padding-inline: 1.867rem 1.067rem;
+    }
+
+    .title {
+        .whole-letters();
+        font-size: calc(2.667rem * var(--fit, 1));
+    }
+
+    .open .progress {
+        margin-block-start: 1.2rem;
+    }
+
+    .keys {
+        margin-block-start: 1.2rem;
+    }
+}
+
+.nothing {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    padding-inline: var(--page-inset) var(--page-end);
+    padding-block-end: max(0px, calc((100vh - 48rem) * 0.5));
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    > * {
+        flex: none;
+        inline-size: 100%;
+    }
+}
+
+.covers {
+    --columns: 3;
+
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    // The cards bring the room between two rows themselves.
+    gap: 0 @tab-room;
+    padding-block: 1.067rem calc(3.2rem + var(--floating-nav-clearance, 0rem));
+}
+
+@media (max-width: @xsmall) {
+    .shelves {
+        --page-inset: 1.6rem;
+        --page-end: 2.857rem;
+    }
+
+    .page-title {
+        font-size: calc(2.933rem * var(--fit, 1));
+    }
+
+    .board {
+        inset-inline: -1.067rem;
+    }
+}
+
+@media (max-height: 759px) {
+    .head {
+        margin-block-start: 1.867rem;
+    }
+}
+
+@media @desktop {
+    .covers { --columns: calc(3 + var(--more-posters)); }
+}
+
+.covers { .poster-wall(8.533rem, @tab-room); }
+
+.still() {
+    .tape, .edge, .cover, .details { transition: none !important; }
+
+    .leaving { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) { .still(); }
+
+:global(html[data-ui-motion="off"]) { .still(); }

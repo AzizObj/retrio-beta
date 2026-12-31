@@ -1,0 +1,18 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+// A page of settings without the list of pages beside it.
+.sheet {
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: 7.333rem 4.8rem;
+}
+
+@media (max-width: @xsmall) {
+    .sheet {
+        padding: 1.6rem 1.6rem var(--floating-nav-clearance, 0rem);
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+}

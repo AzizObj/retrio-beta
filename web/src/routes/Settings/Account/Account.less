@@ -1,0 +1,92 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.identity {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.067rem 1.333rem;
+    padding: 0.533rem 0.8rem;
+    overflow: visible;
+
+    .avatar {
+        flex: none;
+        inline-size: 5rem;
+        block-size: 5rem;
+        border-radius: 50%;
+        background-color: var(--foreground-color-primary);
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+    // The keys go under the name when both do not fit on one line.
+    .text {
+        flex: 1 1 20rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.333rem;
+        min-inline-size: 0;
+        overflow: visible;
+
+        .name {
+            .whole-letters();
+            max-inline-size: 100%;
+            font-size: 1.333rem;
+            font-weight: 700;
+            line-height: 1.38;
+            overflow-wrap: anywhere;
+            color: var(--foreground-color-primary);
+        }
+
+        .hint {
+            .whole-letters();
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--text-dim);
+        }
+    }
+
+    .actions {
+        flex: none;
+        display: flex;
+        gap: 0.667rem;
+        margin-inline-start: auto;
+        overflow: visible;
+    }
+}
+
+.avatar-actions {
+    display: flex;
+    gap: 0.667rem;
+    overflow: visible;
+}
+
+@media only screen and (max-width: @minimum) {
+    .identity {
+        padding: 1rem;
+
+        .avatar {
+            inline-size: 4rem;
+            block-size: 4rem;
+        }
+
+        .text {
+            flex: 1 1 calc(100% - 6rem);
+        }
+
+        .actions {
+            flex: 1 1 100%;
+
+            > * {
+                flex: 1;
+            }
+        }
+    }
+}

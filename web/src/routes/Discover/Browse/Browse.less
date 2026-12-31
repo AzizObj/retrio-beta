@@ -1,0 +1,153 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaItem/wall.less';
+
+.browse { .wall-page(); }
+
+.window { .wall-window(); }
+
+.side { .wall-side(); }
+
+.with-window .side { .wall-side-beside-window(); }
+
+.head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.933rem;
+    min-block-size: 4rem;
+    margin-block-start: 3.733rem;
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow: visible;
+    z-index: 2;
+}
+
+.with-window .head {
+    padding-inline-start: 0;
+}
+
+.page-title {
+    .cut-at-the-side();
+    flex: 0 1 auto;
+    margin-inline-end: auto;
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+    font: 500 3.867rem/1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+    white-space: nowrap;
+}
+
+.with-window .type {
+    margin-inline-end: auto;
+}
+
+.select {
+    flex: 0 1 auto;
+    min-inline-size: 11rem;
+    max-inline-size: 16rem;
+
+    &.type {
+        flex: none;
+
+        // It stands at the start of its line, so it grows the other way.
+        > [role='listbox'] {
+            inset-inline: 0 auto;
+        }
+    }
+}
+
+.filters {
+    .raised-key();
+
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3.067rem;
+    block-size: 3.067rem;
+    border-radius: 1rem;
+
+    .icon {
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+
+    .dot {
+        position: absolute;
+        inset-block-start: 0.533rem;
+        inset-inline-end: 0.533rem;
+        inline-size: 0.533rem;
+        block-size: 0.533rem;
+        border-radius: 50%;
+        background-color: var(--signal);
+    }
+}
+
+.missing {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.067rem;
+    padding-block-start: 1.067rem;
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow: visible;
+
+    .label {
+        .whole-letters();
+        font-size: 1.133rem;
+        font-weight: 600;
+        color: var(--text-dim);
+    }
+
+    .install {
+        .small-key-size();
+        .raised-key(3px);
+
+        display: flex;
+        align-items: center;
+        flex: none;
+    }
+}
+
+.with-window .missing {
+    padding-inline-start: 0;
+}
+
+.nothing {
+    flex: 1;
+    min-block-size: 0;
+    padding-block-start: min(9.6rem, 12vh);
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow-y: auto;
+}
+
+.posters { .wall-posters(); }
+
+.with-window .posters { .wall-posters-beside-window(); }
+
+.browse:not(.with-window) .posters { .wall-posters-alone(); }
+
+.block { .wall-block(); }
+
+@media (max-width: @medium) {
+    .select {
+        min-inline-size: 8.5rem;
+        max-inline-size: 11rem;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .page-title {
+        font-size: 3.2rem;
+    }
+}
+
+@media (max-height: 759px) {
+    .head {
+        margin-block-start: 1.6rem;
+    }
+}

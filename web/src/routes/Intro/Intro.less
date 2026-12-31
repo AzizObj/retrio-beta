@@ -1,0 +1,475 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@large-font: 'NoirClassic', 'NoirArabic', serif;
+
+.intro {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    container-type: size;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.browser {
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
+}
+
+// One drawing of 1920 by 1040 that gets smaller with the window. "--u" is one of its pixels.
+.scene {
+    --u: min(100cqi / 1920, 100cqb / 1040, 0.0767rem);
+
+    position: absolute;
+    inset-block-start: calc((100cqb - 1040 * var(--u)) / 2);
+    inset-inline-start: calc((100cqi - 1920 * var(--u)) / 2);
+    inline-size: calc(1920 * var(--u));
+    block-size: calc(1040 * var(--u));
+    overflow: visible;
+}
+
+.tape {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.stamp {
+    position: absolute;
+    inset-block-start: calc(140 * var(--u));
+    inset-inline-start: calc(200 * var(--u));
+    inline-size: calc(520 * var(--u));
+    block-size: auto;
+}
+
+.form {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    animation: appear 150ms ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+.head {
+    position: absolute;
+    inset-block-start: calc(360 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(960 * var(--u));
+    overflow: visible;
+
+    &.high {
+        inset-block-start: calc(222 * var(--u));
+    }
+}
+
+// The letters go below and above a line as high as they are, so the box is higher and gives the room back.
+.question {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    padding-block: 0.25em;
+    margin-block: -0.25em;
+    font: 500 calc(max(calc(82 * var(--u)), 3.2rem) * var(--fit, 1))/1 @large-font;
+    color: var(--foreground-color-primary);
+}
+
+.help {
+    display: flex;
+    align-items: baseline;
+    gap: 1.067rem;
+    margin-block-start: calc(20 * var(--u));
+    font-size: max(calc(21 * var(--u)), 1.067rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+    color: color-mix(in srgb, var(--foreground-color-primary) 70%, transparent);
+    overflow: visible;
+
+    .email {
+        .cut-at-the-side();
+        font: inherit;
+        white-space: nowrap;
+        color: inherit;
+    }
+
+    .link {
+        color: var(--foreground-color-primary);
+    }
+}
+
+.link {
+    .focus-ring();
+
+    flex: none;
+    border-radius: 0.267rem;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--foreground-color-primary) 74%, transparent);
+
+    &:hover {
+        color: var(--foreground-color-primary);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
+
+.answers {
+    overflow: visible;
+}
+
+// It stands on the tape.
+.answer {
+    .whole-letters();
+    --smallest-fit: 0.667;
+
+    position: absolute;
+    inset-block-end: calc(322 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(840 * var(--u));
+    font: 500 calc(max(calc(48 * var(--u)), 2.133rem) * var(--fit, 1))/1.208 @large-font;
+
+    .two & {
+        inline-size: calc(770 * var(--u));
+        inset-block-end: calc(302 * var(--u));
+
+        &:nth-of-type(1) {
+            inset-block-end: calc(462 * var(--u));
+        }
+    }
+
+    input {
+        text-align: -webkit-match-parent;
+    }
+
+    // Somebody's own words, that the page only shows.
+    bdi {
+        .cut-at-the-side();
+        font: inherit;
+        white-space: nowrap;
+        color: var(--foreground-color-primary);
+    }
+}
+
+div.answer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+
+    input {
+        flex: 1;
+        min-inline-size: 0;
+        block-size: 1.208em;
+        font: inherit;
+        color: var(--foreground-color-primary);
+        caret-color: var(--foreground-color-primary);
+
+        // Dots as large as in the letters around them would touch.
+        &.hidden {
+            font: 500 calc(max(calc(48 * var(--u)), 2.133rem) * 0.75)/1.6 'PlusJakartaSans', sans-serif;
+            letter-spacing: 0.3em;
+        }
+    }
+
+    .note {
+        .whole-letters();
+        flex: none;
+        font-size: max(calc(18 * var(--u)), 0.933rem);
+        font-weight: 600;
+        font-family: 'PlusJakartaSans', 'NoirArabic', sans-serif;
+        color: var(--text-dim);
+    }
+
+    .eye {
+        .flat-key();
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: max(calc(44 * var(--u)), 2.4rem);
+        block-size: max(calc(44 * var(--u)), 2.4rem);
+
+        .icon {
+            inline-size: 55%;
+            block-size: 55%;
+            color: currentColor;
+        }
+
+        &[aria-checked='true'] {
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+.agreements {
+    position: absolute;
+    inset-block-end: calc(334 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(840 * var(--u));
+}
+
+.agreement {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.333rem;
+    min-block-size: max(calc(84 * var(--u)), 3.467rem);
+    font-size: max(calc(22 * var(--u)), 1.133rem);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--foreground-color-primary);
+    overflow: visible;
+
+    .link {
+        font-size: max(calc(18 * var(--u)), 1rem);
+    }
+}
+
+.agree {
+    .focus-ring();
+
+    display: flex;
+    align-items: center;
+    gap: max(calc(20 * var(--u)), 1rem);
+    font: inherit;
+    color: inherit;
+    border-radius: 0.867rem;
+    overflow: visible;
+
+    .box {
+        .sunken();
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: max(calc(44 * var(--u)), 2.133rem);
+        block-size: max(calc(44 * var(--u)), 2.133rem);
+        border-radius: 30%;
+        box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 2px color-mix(in srgb, var(--foreground-color-primary) 42%, transparent);
+
+        &.checked {
+            .cream-face(3px);
+        }
+
+        .icon {
+            inline-size: 55%;
+            block-size: 55%;
+            color: currentColor;
+        }
+    }
+}
+
+// What is wrong comes between the tape and the keys, and moves them down.
+.foot {
+    position: absolute;
+    inset-block-start: calc(804 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(840 * var(--u));
+    overflow: visible;
+
+    &:has(.problem:not(:empty)) {
+        inset-block-start: calc(786 * var(--u));
+    }
+}
+
+.problem {
+    display: flex;
+    gap: 0.8rem;
+    margin-block-end: calc(40 * var(--u));
+    font-size: max(calc(20 * var(--u)), 1.067rem);
+    font-weight: 600;
+    line-height: 1.5;
+    text-wrap: pretty;
+    color: var(--warning-color);
+
+    &:empty {
+        display: none;
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.467rem;
+        block-size: 1.5em;
+        color: currentColor;
+    }
+
+    span {
+        font: inherit;
+        color: inherit;
+    }
+}
+
+.keys, .others {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+}
+
+.keys {
+    gap: 0.933rem;
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: max(calc(64 * var(--u)), 2.933rem);
+    font-size: max(calc(18 * var(--u)), 1rem);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &.main {
+        .main-key();
+
+        padding-inline: max(calc(46 * var(--u)), 1.867rem);
+        font-size: max(calc(21 * var(--u)), 1.133rem);
+    }
+}
+
+.count {
+    margin-inline-start: auto;
+    font-size: max(calc(21 * var(--u)), 1.067rem);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-dim);
+}
+
+.others {
+    gap: 0.4rem 1.6rem;
+    margin-block-start: calc(54 * var(--u));
+    padding-inline: 0.267rem;
+    font-size: max(calc(18 * var(--u)), 1rem);
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--foreground-color-primary) 60%, transparent);
+
+    span, .link { .whole-letters(); }
+
+    span {
+        font: inherit;
+        color: inherit;
+    }
+
+    .link {
+        color: var(--foreground-color-primary);
+    }
+
+    .guest {
+        margin-inline-start: auto;
+        color: color-mix(in srgb, var(--foreground-color-primary) 74%, transparent);
+
+        &:hover {
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+// Under the stamp there is only room for a straight tape.
+@media (max-width: @xsmall) {
+    .scene {
+        --u: 0.0667rem;
+
+        position: static;
+        inline-size: min(calc(100% - 4rem), 45rem);
+        block-size: auto;
+        margin-inline: auto;
+        padding-block: max(1.333rem, calc((100cqb - 40rem) / 2)) 1.333rem;
+    }
+
+    .tape {
+        display: none;
+    }
+
+    .stamp, .form, .head, .head.high, .answer, .agreements, .foot, .foot.foot.foot {
+        position: static;
+        inline-size: auto;
+    }
+
+    .stamp {
+        display: block;
+        inline-size: min(14.667rem, 26cqb);
+        margin-block-end: 1.333rem;
+    }
+
+    .scene:has(.agreements) .stamp {
+        inline-size: min(14.667rem, 14cqb);
+    }
+
+    .question {
+        font-size: calc(3.733rem * var(--fit, 1));
+    }
+
+    .answer, .two .answer.answer {
+        position: relative;
+        inline-size: auto;
+        inset: auto;
+        margin-block-start: 1.6rem;
+    }
+
+    .answers .answer::after, .agreements::after {
+        content: '';
+        display: block;
+        block-size: 0.8rem;
+        margin-block: 0.533rem 0.333rem;
+        border-radius: 0.4rem;
+        background-color: var(--signal);
+        box-shadow: 0 0.333rem 0 var(--signal-deep);
+    }
+
+    .answers div.answer {
+        flex-wrap: wrap;
+        row-gap: 0;
+
+        &::after {
+            flex: 0 0 100%;
+        }
+    }
+
+    // The words are measured without the tape under them.
+    .answers label.answer {
+        padding-block-end: 1.667rem;
+
+        &::after {
+            position: absolute;
+            inset-block-end: 0.333rem;
+            inset-inline: 0;
+            margin-block: 0;
+        }
+    }
+
+    .cut .answers .answer::after {
+        mask: linear-gradient(calc(90deg * var(--reading-direction)), #000 74%, transparent 74% 80%, #000 80%);
+    }
+
+    .agreements {
+        margin-block-start: 1.067rem;
+    }
+
+    .foot {
+        margin-block-start: 1.6rem;
+    }
+
+    .problem {
+        margin-block-end: 1.333rem;
+    }
+
+    .others {
+        flex-wrap: wrap;
+        margin-block-start: 1.6rem;
+    }
+}

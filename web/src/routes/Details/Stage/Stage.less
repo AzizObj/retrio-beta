@@ -1,0 +1,237 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '../variables.less';
+@import (reference) '~stremio/common/parts.less';
+
+:import('../Panel/Panel.less') {
+    side-panel: panel;
+}
+
+:import('./Words.less') {
+    stage-words: words;
+}
+
+:import('../Deck/Deck.less') {
+    deck-slots: slots;
+}
+
+@gutter: 4.8rem;
+@gutter-narrow: 2.4rem;
+
+// The shades, from the side where the text starts and from the foot.
+.shades(@to-end) {
+    background:
+        linear-gradient(@to-end, @scrim-color 0%, color-mix(in srgb, @scrim-color 93%, transparent) var(--shade-first), color-mix(in srgb, @scrim-color 55%, transparent) var(--shade-second), transparent var(--shade-last)),
+        linear-gradient(to top, @scrim-color 0%, @scrim-color var(--shade-foot), color-mix(in srgb, @scrim-color 84%, transparent) calc(var(--shade-foot) + 11%), transparent calc(var(--shade-foot) + 30%));
+}
+
+.stage {
+    --gutter: @gutter;
+    --edge: 4.8rem;
+    --deck-height: 7.467rem;
+    overflow: hidden;
+}
+
+.scene {
+    --shade-first: 20%;
+    --shade-second: 42%;
+    --shade-last: 66%;
+    --shade-foot: 12%;
+    // It stands over the bar, and only its foot melts behind it.
+    --under-the-picture: 9rem;
+
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    .picture {
+        --room: calc(100cqb - var(--under-the-picture));
+
+        position: absolute;
+        inset: 0;
+    }
+
+    .shade {
+        position: absolute;
+        inset: 0;
+        .shades(to right);
+    }
+
+    &.of-series {
+        --shade-foot: 24%;
+        --under-the-picture: 19rem;
+    }
+}
+
+:global(html[dir="rtl"]) .scene .shade {
+    .shades(to left);
+}
+
+.content {
+    position: absolute;
+    inset-block: var(--safe-area-inset-top) 0;
+    inset-inline: 0;
+    z-index: 1;
+}
+
+// All of the page is in view at once in any window: the name takes what the rest leaves, and in a lower window the rest
+// is smaller.
+@media only screen and (max-height: 860px) {
+    .content { --text-lines: 2; }
+}
+
+@media only screen and (max-height: 800px) {
+    .stage {
+        --deck-height: 6.933rem;
+        --episode-width: 13.333rem;
+    }
+}
+
+@media only screen and (max-height: 700px) {
+    .stage {
+        --deck-height: 6.4rem;
+        --episode-width: 11.2rem;
+    }
+
+    // The dock takes one more line of it.
+    :global(html[data-ui-layout="dock"]) .with-episodes .content { --text-lines: 1; }
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.back {
+    .quiet-key();
+
+    position: absolute;
+    top: 1.4rem;
+    inset-inline-start: calc(var(--gutter) - 0.4rem);
+    // Over the empty top of the words, which come over the bar with the list of the sources.
+    z-index: 4;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.667rem;
+    padding-inline: 0.4rem 0.667rem;
+    border-radius: 0.667rem;
+    font-size: 1rem;
+    font-weight: 600;
+
+    .icon {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+}
+
+:global(html[dir="rtl"]) .back .icon {
+    transform: scaleX(-1);
+}
+
+// What the bar and the episodes leave, the way back over it included.
+.first {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-block: 4.667rem 1.6rem;
+    padding-inline: var(--gutter) var(--edge);
+    overflow: visible;
+
+    // The list of the sources can lie over the bar.
+    &.with-sources { z-index: 3; }
+}
+
+.foot {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    padding-block-end: ~"max(2.133rem, var(--floating-nav-clearance, 0rem))";
+    padding-inline: var(--gutter) var(--edge);
+    overflow: visible;
+}
+
+// In a low window the list lies over these keys, and it would cut the wider one of them in two.
+.foot .deck-slots { transition: opacity 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+@media only screen and (max-height: 820px) {
+    .with-sources + .foot .deck-slots {
+        opacity: 0;
+        visibility: hidden;
+        // They are hidden after they faded, and there again at once: a hidden key takes no focus back.
+        transition: opacity 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.2s;
+    }
+}
+
+.problem {
+    padding-top: 30vh;
+}
+
+.notice {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+}
+
+.with-panel {
+    .first, .foot {
+        padding-inline-end: calc(@panel-width + @panel-gap * 2);
+    }
+}
+
+// The list of all the episodes is a plate over the picture.
+.stage .content .side-panel {
+    .raised-plate();
+    top: 1.6rem;
+    bottom: ~"max(1.6rem, var(--floating-nav-clearance, 0rem))";
+    inset-inline: auto @panel-gap;
+    border-radius: 1.6rem;
+    backdrop-filter: none;
+    border: none;
+}
+
+@media only screen and (max-width: @medium) {
+    .scene {
+        --shade-first: 28%;
+        --shade-second: 54%;
+        --shade-last: 80%;
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .stage {
+        --gutter: @gutter-narrow;
+        --edge: @gutter-narrow;
+    }
+
+    // The words reach further over the picture here.
+    .scene {
+        --shade-first: 34%;
+        --shade-second: 62%;
+        --shade-last: 88%;
+    }
+}
+
+@media @desktop-narrow {
+    // On a small laptop the list of the sources would hide the ends of the lines. The words end before it.
+    .with-sources .stage-words {
+        max-width: calc(100% - @panel-width - 1.6rem);
+    }
+
+    .with-panel {
+        .first, .foot {
+            padding-inline-end: calc(@panel-width-narrow + @panel-gap-narrow * 2);
+        }
+    }
+}
+

@@ -1,0 +1,82 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.start {
+    container-type: inline-size;
+    position: relative;
+    block-size: 100%;
+    overflow: visible;
+}
+
+// "--s" is one unit of the drawing: a pixel in a window of 1920 by 1080. The scene fits its half of the window.
+.scene {
+    --s: min(calc(100cqw / 890), calc(100vh / 1040));
+
+    position: absolute;
+    inset-block-start: calc(50% - 520 * var(--s));
+    inset-inline-start: calc(50% - 445 * var(--s));
+    inline-size: calc(890 * var(--s));
+    block-size: calc(1040 * var(--s));
+    overflow: visible;
+}
+
+.tape {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.picture {
+    position: absolute;
+    inset-block-start: calc(210 * var(--s));
+    inset-inline-start: calc(150 * var(--s));
+    inline-size: calc(610 * var(--s));
+    block-size: calc(464 * var(--s));
+}
+
+.name {
+    --smallest-fit: 0.35;
+
+    position: absolute;
+    inset-block-start: calc(692 * var(--s));
+    inset-inline-start: calc(95 * var(--s));
+    inline-size: calc(704 * var(--s));
+    block-size: calc(116 * var(--s));
+    padding-inline: calc(8 * var(--s));
+    font: 500 calc(76 * var(--s) * var(--fit, 1))/1.4 'NoirClassic', 'NoirArabic', serif;
+    text-align: center;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline: 25%;
+        block-size: 2px;
+        background-color: var(--foreground-color-primary);
+        opacity: 0;
+        transition: opacity 150ms ease-out;
+    }
+
+    &:hover::after, &:focus-within::after {
+        opacity: 0.35;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .start {
+        block-size: 28.5rem;
+    }
+
+    // The cassette is 300 wide, and its tape goes past under it.
+    .scene {
+        --s: 0.0351rem;
+
+        inset-block-start: -1.2rem;
+    }
+
+    .tape path {
+        d: path('M-4000 716H4890');
+    }
+}

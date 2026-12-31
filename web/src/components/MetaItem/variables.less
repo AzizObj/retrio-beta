@@ -1,0 +1,15 @@
+// Copyright (C) 2026 The Noir Authors
+
+// What a card keeps free over its case for the tab, and under it for the label: the reel, two lines of a name and the line
+// under them. Rows and walls count with these, so nothing moves when they come.
+@tab-room: 1.6rem;
+@label-room: 5.467rem;
+// Where nothing was started there are no reels.
+@label-room-without-reel: 4.667rem;
+
+// The names stand under the posters or they do not: "--names-in-sight" is 1 or 0, see App/styles.less. Without them the
+// label comes over the foot of the poster, so nothing is kept free for it and the posters stand as close to the ones under
+// them as to the ones beside them. @rest is what stays free then.
+.label-room(@room, @rest: 0rem) {
+    --label-room: ~"calc(@{room} * var(--names-in-sight) + @{rest} * (1 - var(--names-in-sight)))";
+}

@@ -1,0 +1,42 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.live-sync-overlay .panel, .controls, .header, .heading, .delay-control { overflow: visible; }
+.header, .delay-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}
+.title { overflow: visible; font: 500 2.667rem/1.1 NoirClassic, NoirArabic, sans-serif; }
+.sub-title { margin-block: 0.533rem; color: var(--text-dim); }
+.close-button { .flat-key(); flex: none; padding: 0.667rem; }
+.close-icon, .delay-icon, .search-icon { width: 1.333rem; height: 1.333rem; }
+.delay-control { min-height: 3.733rem; }
+.delay-label { flex: 1; font-size: 1.333rem; }
+.delay-value { min-width: 7rem; text-align: center; font: 700 1.533rem NoirTechnical, NoirArabic, monospace; }
+.delay-button {
+    .raised-key(3px);
+    display: grid;
+    place-items: center;
+    width: 3.067rem;
+    height: 3.067rem;
+    border-radius: 0.867rem;
+}
+.search-container { position: relative; display: block; margin-block: 0.8rem; overflow: visible; }
+.search-input { .field(); width: 100%; padding-inline-end: 3rem; }
+.search-icon { position: absolute; inset-inline-end: 1rem; top: 1rem; }
+// The lines scroll, and the drawer around them does not. In a very low window a few lines still show, and both scroll.
+.subtitles-container { position: relative; max-height: min(40vh, max(11.2rem, calc(100vh - 29rem))); overflow-y: auto; }
+.subtitle-container {
+    .menu-row();
+    min-height: 3.733rem;
+    &.match { color: var(--foreground-color-primary); }
+    &.current-match, &.selected { box-shadow: inset 0 0 0 2px var(--text-dim); }
+    &.active { .raised-key(0); }
+}
+
+@media (max-height: 720px) {
+    .title { font-size: 2rem; }
+}

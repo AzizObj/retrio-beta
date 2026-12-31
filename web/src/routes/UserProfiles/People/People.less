@@ -1,0 +1,150 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+@move: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+@small: 0.687;
+
+// "--u" is one unit of the drawing. The row gets smaller with the window, down to where the names can still be read.
+.row {
+    --u: clamp(0.0467rem, min(calc(98vw / var(--row)), calc(100vh / 960)), 0.0667rem);
+
+    flex: 1;
+    min-block-size: calc(400 * var(--u));
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.people {
+    position: relative;
+    flex: none;
+    display: flex;
+    inline-size: calc(var(--row) * var(--u));
+    margin-inline: auto;
+    padding-block-start: calc(60 * var(--u));
+    overflow: visible;
+}
+
+.tape {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc((60 + 257 - 147) * var(--u));
+    inline-size: 100%;
+    block-size: calc(200 * var(--u));
+}
+
+.place {
+    position: relative;
+    flex: none;
+    inline-size: calc(var(--step) * var(--u));
+    overflow: visible;
+}
+
+.person {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    overflow: visible;
+
+    &:focus-visible {
+        outline: none;
+
+        .picture {
+            outline: 3px solid var(--foreground-color-primary);
+            outline-offset: calc(4 * var(--u));
+        }
+    }
+
+    &.closed {
+        cursor: default;
+
+        .picture, .name {
+            filter: grayscale(1);
+        }
+    }
+}
+
+.glow {
+    position: absolute;
+    inset-block-start: calc(-65 * var(--u));
+    inset-inline: calc(-90 * var(--u));
+    block-size: calc(440 * var(--u));
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--foreground-color-primary) 13%, transparent) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity @move;
+    pointer-events: none;
+}
+
+// Drawn large, and made smaller while nobody points at it. So it is sharp when it comes forward.
+.picture {
+    position: relative;
+    inline-size: calc(338 * var(--u));
+    block-size: calc(257 * var(--u));
+    border-radius: calc(40 * var(--u));
+    transform: scale(@small);
+    transform-origin: 50% 100%;
+    transition: transform @move;
+    will-change: transform;
+}
+
+.name {
+    .cut-at-the-side();
+    position: relative;
+    max-inline-size: calc(390 * var(--u));
+    margin-block-start: calc(28 * var(--u));
+    padding-inline: calc(10 * var(--u));
+    font: 500 calc(60 * var(--u))/1.35 'NoirClassic', 'NoirArabic', serif;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--foreground-color-primary);
+    opacity: 0.74;
+    transform: scale(0.7);
+    transform-origin: 50% 20%;
+    transition: transform @move, opacity @move;
+}
+
+.facts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-block-size: 1.6rem;
+    margin-block-start: calc(8 * var(--u));
+    color: var(--foreground-color-primary);
+    opacity: 0.6;
+    transform: translateY(calc(-14 * var(--u)));
+    transition: transform @move, opacity @move;
+
+    .fact {
+        display: flex;
+        align-items: center;
+        gap: 0.467rem;
+        font-size: 1.133rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: inherit;
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: inherit;
+    }
+}
+
+.active {
+    .glow, .name, .facts {
+        opacity: 1;
+    }
+
+    .picture, .name, .facts {
+        transform: none;
+    }
+}

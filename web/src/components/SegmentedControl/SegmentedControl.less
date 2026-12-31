@@ -1,0 +1,149 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+@fade-clear: 1.375rem;
+@fade: 3rem;
+
+.segmented-control {
+    position: relative;
+    flex: none;
+    width: fit-content;
+    max-width: 100%;
+    .sunken();
+
+    border-radius: 1.067rem;
+
+    &.stretch {
+        width: 100%;
+    }
+
+    .scroller {
+        padding: 0.267rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &.fade-start .scroller {
+        mask-image: linear-gradient(calc(90deg * var(--reading-direction)), transparent @fade-clear, #000000 @fade);
+    }
+
+    &.fade-end .scroller {
+        mask-image: linear-gradient(calc(90deg * var(--reading-direction)), #000000 calc(100% - @fade), transparent calc(100% - @fade-clear));
+    }
+
+    &.fade-start.fade-end .scroller {
+        mask-image: linear-gradient(calc(90deg * var(--reading-direction)), transparent @fade-clear, #000000 @fade, #000000 calc(100% - @fade), transparent calc(100% - @fade-clear));
+    }
+
+    .track {
+        position: relative;
+        display: flex;
+        gap: 0.267rem;
+        width: max-content;
+        min-width: 100%;
+        overflow: visible;
+        isolation: isolate;
+    }
+
+    .option {
+        .focus-ring(-2px);
+
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        height: 2.4rem;
+        padding: 0 1.067rem;
+        border-radius: 0.8rem;
+        color: var(--text-dim);
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: visible;
+
+        // The face of the chosen one. It is always there, so choosing is a fade.
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(180deg, var(--key-top-hover) 0%, var(--key-bottom-hover) 100%);
+            box-shadow: inset 0 1px 0 var(--slot-line), 0 2px 0 var(--lip), 0 5px 10px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity @press;
+        }
+
+        &:hover, &:focus-visible {
+            color: var(--foreground-color-primary);
+        }
+
+        &.selected {
+            color: var(--foreground-color-primary);
+            font-weight: 700;
+
+            &::before {
+                opacity: 1;
+            }
+
+            &::after {
+                content: '';
+                order: -1;
+                flex: none;
+                width: 0.533rem;
+                height: 0.533rem;
+                border-radius: 50%;
+                background-color: var(--signal);
+            }
+        }
+
+        .icon {
+            flex: none;
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .label {
+            .whole-letters();
+            flex: none;
+            font-size: inherit;
+            font-weight: inherit;
+        }
+
+        .count {
+            flex: none;
+            font-size: 0.933rem;
+            color: var(--text-faint);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &.stretch .option {
+        flex: 1 0 auto;
+    }
+
+    &.large .option {
+        height: 2.667rem;
+    }
+
+    &.icons-only .option {
+        padding: 0 1rem;
+
+        &.selected::after {
+            display: none;
+        }
+
+        .icon {
+            width: 1.467rem;
+            height: 1.467rem;
+        }
+    }
+}

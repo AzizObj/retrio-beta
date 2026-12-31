@@ -1,0 +1,17 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.statistics-menu-container {
+    .stats, .detail { overflow: visible; }
+    .stat, .copyable-value {
+        .menu-row();
+        justify-content: space-between;
+        min-height: 3.733rem;
+        font-size: 1.2rem;
+    }
+    .value, .hash { font-family: NoirTechnical, monospace; color: var(--foreground-color-primary); }
+    .detail .label { margin-block: 1rem 0.4rem; }
+    .copyable-value { .raised-key(3px); }
+    .copy-label { flex: none; }
+}

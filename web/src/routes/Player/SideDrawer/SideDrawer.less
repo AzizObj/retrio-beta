@@ -1,0 +1,106 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+:import('~stremio/components/Video/Video.less') {
+    video-row: video;
+    current: selected;
+    preview: thumbnail;
+}
+:import('~stremio/components/MetaPreview/MetaPreview.less') {
+    info-logo: logo;
+    info-name: name;
+    info-facts: facts;
+    info-text: description;
+    info-links: links;
+}
+
+.side-drawer {
+    --spatial-navigation-contain: contain;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    & > h2 { flex: none; margin-block-end: 0.8rem; }
+    .list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: visible;
+        &[hidden] { display: none; }
+    }
+    // What is under the head goes up and down alone. The room at its sides is for the outlines.
+    .rows {
+        flex: 1;
+        min-height: 0;
+        margin-inline: -0.667rem;
+        padding-block: 0.267rem 1.467rem;
+        padding-inline: 0.667rem;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent);
+    }
+    .ways { display: flex; align-items: center; gap: 0.533rem; overflow: visible; }
+    .info-button {
+        .raised-key(3px);
+        .small-key-size();
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: inherit;
+        white-space: nowrap;
+        .icon { width: 1rem; height: 1rem; transform: scaleX(var(--reading-direction)); }
+    }
+    .close-button { .flat-key(); display: grid; place-items: center; width: 2.667rem; height: 2.667rem; }
+    .icon { width: 1.467rem; height: 1.467rem; }
+    // The logo of the show stands in the head, where the way to its details and the way out are.
+    .show {
+        --logo-height: ~"min(3.2rem, calc(13.333rem / var(--logo-ratio)), calc(5.6rem * var(--logo-root)))";
+        flex: 0 1 auto;
+        align-self: center;
+        min-width: 0;
+        margin: 0;
+        font: 500 1.6rem/1.2 NoirClassic, NoirArabic, serif;
+        letter-spacing: 0;
+    }
+    .heading {
+        flex: none;
+        margin-block-end: 1.067rem;
+        small { display: block; font-size: 1.067rem; font-weight: 500; color: var(--text-dim); }
+        strong { display: block; margin-block-start: 0.267rem; font-size: 1.333rem; font-weight: 700; line-height: 1.35; white-space: nowrap; .cut-at-the-side(); }
+    }
+    // Everything starts at the same edge as the head.
+    .info {
+        margin-block-end: 1.2rem;
+        overflow: visible;
+        .info-logo, .info-name { height: auto; min-height: 0; margin-block-end: 1.333rem; }
+        .info-logo { width: auto; max-width: 80%; max-height: 6rem; }
+        .info-name { font: 500 2rem/1.2 NoirClassic, NoirArabic, serif; }
+        .info-facts { justify-content: flex-start; gap: 0.667rem 1.333rem; margin-block: 0; padding-inline: 0; }
+        .info-text { margin-block-start: 1.2rem; line-height: 1.7; }
+        .info-links { margin-block-start: 1.6rem; }
+    }
+    .seasons { flex: none; margin-block-end: 0.8rem; }
+    .programme { margin-block-end: 1rem; }
+    .videos { overflow: visible; }
+    .rows .video-row {
+        transition: none;
+        gap: 0.933rem;
+        grid-template-columns: 7.111rem minmax(0, 1fr);
+        .preview { width: 7.111rem; height: 4rem; }
+        // One ring says which one is on.
+        &.current { box-shadow: inset 0 0 0 3px var(--signal); }
+        &.current .preview { box-shadow: none; }
+    }
+}
+
+// A low window keeps its room for the list. The bar below says which episode is on.
+@media (max-height: 720px) {
+    .side-drawer {
+        & > h2 { margin-block-end: 0.533rem; }
+        .heading { display: none; }
+        .seasons { margin-block-end: 0.4rem; }
+    }
+}

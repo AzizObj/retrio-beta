@@ -1,0 +1,374 @@
+[
+    {
+        "manifest": {
+            "id": "com.linvo.cinemeta",
+            "version": "4.0.0",
+            "name": "Films & Series",
+            "contactEmail": null,
+            "description": "Lists, pages and episodes with the texts and pictures of TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+            "logo": null,
+            "background": null,
+            "types": [
+                "movie",
+                "series"
+            ],
+            "resources": [
+                "catalog",
+                "meta"
+            ],
+            "idPrefixes": [
+                "tt"
+            ],
+            "catalogs": [
+                {
+                    "id": "top",
+                    "type": "movie",
+                    "name": "Popular",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": false,
+                            "options": [
+                                "Action",
+                                "Adventure",
+                                "Animation",
+                                "Comedy",
+                                "Crime",
+                                "Documentary",
+                                "Drama",
+                                "Family",
+                                "Fantasy",
+                                "History",
+                                "Horror",
+                                "Mystery",
+                                "Romance",
+                                "Sci-Fi",
+                                "Thriller",
+                                "War",
+                                "Western"
+                            ],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "search",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "top",
+                    "type": "series",
+                    "name": "Popular",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": false,
+                            "options": [
+                                "Action",
+                                "Adventure",
+                                "Animation",
+                                "Comedy",
+                                "Crime",
+                                "Documentary",
+                                "Drama",
+                                "Family",
+                                "Fantasy",
+                                "Mystery",
+                                "Sci-Fi",
+                                "War",
+                                "Western",
+                                "Reality-TV",
+                                "Talk-Show"
+                            ],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "search",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "year",
+                    "type": "movie",
+                    "name": "New",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": true,
+                            "options": [],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "year",
+                    "type": "series",
+                    "name": "New",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": true,
+                            "options": [],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "imdbRating",
+                    "type": "movie",
+                    "name": "Featured",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": false,
+                            "options": [
+                                "Action",
+                                "Adventure",
+                                "Animation",
+                                "Comedy",
+                                "Crime",
+                                "Documentary",
+                                "Drama",
+                                "Family",
+                                "Fantasy",
+                                "History",
+                                "Horror",
+                                "Mystery",
+                                "Romance",
+                                "Sci-Fi",
+                                "Thriller",
+                                "War",
+                                "Western"
+                            ],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "imdbRating",
+                    "type": "series",
+                    "name": "Featured",
+                    "extra": [
+                        {
+                            "name": "genre",
+                            "isRequired": false,
+                            "options": [
+                                "Action",
+                                "Adventure",
+                                "Animation",
+                                "Comedy",
+                                "Crime",
+                                "Documentary",
+                                "Drama",
+                                "Family",
+                                "Fantasy",
+                                "Mystery",
+                                "Sci-Fi",
+                                "War",
+                                "Western",
+                                "Reality-TV",
+                                "Talk-Show"
+                            ],
+                            "optionsLimit": 1
+                        },
+                        {
+                            "name": "skip",
+                            "isRequired": false,
+                            "options": [],
+                            "optionsLimit": 1
+                        }
+                    ]
+                },
+                {
+                    "id": "last-videos",
+                    "type": "series",
+                    "name": "Last videos",
+                    "extra": [
+                        {
+                            "name": "lastVideosIds",
+                            "isRequired": true,
+                            "options": [],
+                            "optionsLimit": 100
+                        }
+                    ]
+                },
+                {
+                    "id": "calendar-videos",
+                    "type": "series",
+                    "name": "Calendar videos",
+                    "extra": [
+                        {
+                            "name": "calendarVideosIds",
+                            "isRequired": true,
+                            "options": [],
+                            "optionsLimit": 100
+                        }
+                    ]
+                }
+            ],
+            "addonCatalogs": [],
+            "behaviorHints": {
+                "adult": false,
+                "p2p": false,
+                "configurable": false,
+                "configurationRequired": false
+            }
+        },
+        "transportUrl": "https://v3-cinemeta.strem.io/manifest.json",
+        "flags": {
+            "official": true,
+            "protected": true
+        }
+    },
+    {
+        "manifest": {
+            "id": "noir.free",
+            "version": "1.0.0",
+            "name": "Free films",
+            "description": "Classic films that nobody owns any more, from the Internet Archive.",
+            "types": [
+                "movie"
+            ],
+            "idPrefixes": [
+                "tt"
+            ],
+            "catalogs": [
+                {
+                    "type": "movie",
+                    "id": "free",
+                    "name": "Free films"
+                }
+            ],
+            "resources": [
+                "catalog",
+                "stream"
+            ]
+        },
+        "transportUrl": "http://127.0.0.1:11470/free/manifest.json",
+        "flags": {
+            "official": true,
+            "protected": false
+        }
+    },
+    {
+        "manifest": {
+            "id": "org.stremio.opensubtitlesv3",
+            "version": "1.0.0",
+            "name": "OpenSubtitles v3",
+            "contactEmail": null,
+            "description": "Subtitles from OpenSubtitles.",
+            "logo": null,
+            "background": null,
+            "types": [
+                "movie",
+                "series"
+            ],
+            "resources": [
+                "subtitles"
+            ],
+            "idPrefixes": [
+                "tt"
+            ],
+            "catalogs": [],
+            "addonCatalogs": [],
+            "behaviorHints": {
+                "adult": false,
+                "p2p": false,
+                "configurable": false,
+                "configurationRequired": false
+            }
+        },
+        "transportUrl": "https://opensubtitles-v3.strem.io/manifest.json",
+        "flags": {
+            "official": true,
+            "protected": false
+        }
+    },
+    {
+        "manifest": {
+            "id": "org.stremio.local",
+            "version": "1.10.0",
+            "name": "Local files",
+            "contactEmail": null,
+            "description": "Local add-on to find playable files: .torrent, .mp4, .mkv and .avi",
+            "logo": null,
+            "background": null,
+            "types": [
+                "movie",
+                "series",
+                "other"
+            ],
+            "resources": [
+                {
+                    "name": "meta",
+                    "types": [
+                        "other"
+                    ],
+                    "idPrefixes": [
+                        "local:",
+                        "bt:"
+                    ]
+                },
+                {
+                    "name": "stream",
+                    "types": [
+                        "movie",
+                        "series"
+                    ],
+                    "idPrefixes": [
+                        "tt"
+                    ]
+                }
+            ],
+            "idPrefixes": null,
+            "catalogs": [],
+            "addonCatalogs": [],
+            "behaviorHints": {
+                "adult": false,
+                "p2p": false,
+                "configurable": false,
+                "configurationRequired": false
+            }
+        },
+        "transportUrl": "http://127.0.0.1:11470/local-addon/manifest.json",
+        "flags": {
+            "official": true,
+            "protected": true
+        }
+    }
+]

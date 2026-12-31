@@ -1,0 +1,240 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.page {
+    --side: min(33.333rem, 46vh, 26vw);
+
+    display: flex;
+    gap: 11.2rem;
+    padding-block: 8rem 3.2rem;
+    padding-inline: 7.333rem 8.133rem;
+    background-color: var(--background-color-primary);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.work {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: visible;
+}
+
+.title {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    padding-block: 0.2em;
+    margin-block: -0.2em calc(2.4rem - 0.2em);
+    font: 500 calc(4rem * var(--fit, 1))/1.1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}
+
+// A picture has a left and a right of its own, so nothing here turns with the language.
+.stage {
+    position: relative;
+    block-size: calc(var(--side) * 1.26);
+    border-radius: 1.2rem;
+    background-color: var(--ground-deep);
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.square {
+    position: absolute;
+    left: calc(50% - var(--side) / 2);
+    top: calc(50% - var(--side) / 2);
+    width: var(--side);
+    height: var(--side);
+    border-radius: 1.467rem;
+    background-color: var(--ground-deep);
+    outline: 0.933rem solid var(--foreground-color-primary);
+    outline-offset: -2px;
+    box-shadow: 1.067rem 1.2rem 0 0.4rem var(--signal), 1.467rem 1.667rem 0 0.4rem var(--signal-deep), 2rem 3.067rem 4rem 0 rgba(0, 0, 0, 0.7);
+
+    &:focus-visible {
+        outline-color: color-mix(in srgb, var(--foreground-color-primary) 88%, var(--signal-top));
+    }
+}
+
+.picture {
+    position: absolute;
+    left: calc(50% - var(--side) * var(--wide) / 2);
+    top: calc(50% - var(--side) * var(--high) / 2);
+    width: calc(var(--side) * var(--wide));
+    height: calc(var(--side) * var(--high));
+    max-width: none;
+    will-change: transform;
+    user-select: none;
+    pointer-events: none;
+
+    &.outside {
+        opacity: 0.38;
+    }
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    gap: 1.067rem;
+    min-block-size: 2.8rem;
+    margin-block-start: 1.733rem;
+    overflow: visible;
+}
+
+.text {
+    .whole-letters();
+    flex: 1;
+    min-inline-size: 0;
+    font-size: 1.467rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-dim);
+
+    &.wrong {
+        color: var(--warning-color);
+    }
+}
+
+.zoom {
+    .quiet-key();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.667rem;
+    block-size: 2.667rem;
+    border-radius: 0.8rem;
+
+    .icon {
+        inline-size: 1.6rem;
+        block-size: 1.6rem;
+        color: var(--foreground-color-primary);
+    }
+}
+
+.slider {
+    --track-size: 0.933rem;
+    --thumb-width: 2.4rem;
+    --thumb-height: 2.4rem;
+
+    flex: 0 1 22.667rem;
+    min-inline-size: 8rem;
+    block-size: 2.4rem;
+}
+
+.result {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 26.667rem;
+    padding-block-start: min(13.7rem, 16vh);
+    overflow: visible;
+}
+
+.tape {
+    position: absolute;
+    inset-inline-start: -6rem;
+    inset-block-start: calc(min(13.7rem, 16vh) + 17.6rem);
+    inline-size: 42.667rem;
+    block-size: 32rem;
+}
+
+.cover {
+    position: relative;
+    flex: none;
+    inline-size: 23.133rem;
+    block-size: 17.6rem;
+}
+
+.name {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.45;
+
+    position: relative;
+    flex: none;
+    inline-size: 100%;
+    // It stands in the middle and is never cut, so it takes no room for the "…".
+    margin-inline: 0;
+    padding-inline: 0;
+    margin-block: 1.067rem min(3.733rem, 4vh);
+    font: 500 calc(4.133rem * var(--fit, 1))/1.35 'NoirClassic', 'NoirArabic', serif;
+    text-align: center;
+    color: var(--foreground-color-primary);
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 4.267rem;
+    margin-block-end: 1.067rem;
+    font-size: 1.2rem;
+
+    &.main {
+        .main-key();
+
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: @medium) {
+    .page {
+        gap: 6rem;
+        padding-inline: 4rem;
+    }
+
+    .result {
+        inline-size: 20rem;
+    }
+
+    .cover {
+        inline-size: 17.35rem;
+        block-size: 13.2rem;
+    }
+
+    .tape {
+        inset-inline-start: -4rem;
+        inset-block-start: calc(min(13.7rem, 16vh) + 13.2rem);
+    }
+}
+
+@media (max-width: @xsmall) {
+    .page {
+        --side: min(30rem, 52vw);
+
+        flex-direction: column;
+        gap: 2rem;
+        padding-block-start: 7rem;
+    }
+
+    .work {
+        flex: none;
+    }
+
+    .result {
+        align-self: center;
+        padding-block-start: 0;
+    }
+
+    .tape {
+        inset-block-start: 13.2rem;
+    }
+}

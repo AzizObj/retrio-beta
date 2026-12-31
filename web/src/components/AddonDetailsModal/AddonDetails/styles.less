@@ -1,0 +1,106 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.addon-details-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.467rem;
+    overflow: visible;
+
+    .words {
+        flex: 1;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        gap: 1.467rem;
+        padding-inline-end: 3.2rem;
+        overflow: visible;
+    }
+
+    .logo-place {
+        .sunken();
+
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 5.867rem;
+        height: 5.867rem;
+        padding: 0.933rem;
+        border-radius: 1.2rem;
+    }
+
+    .logo, .icon {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        color: var(--text-dim);
+    }
+
+    .name {
+        padding-block: 0.12em;
+        font: 500 2.4rem/1.1 'NoirClassic', 'NoirArabic', serif;
+        overflow-wrap: anywhere;
+        text-align: -webkit-match-parent;
+        color: var(--foreground-color-primary);
+    }
+
+    .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 1.2rem;
+        margin-top: 0.4rem;
+        font-size: 1.067rem;
+        font-weight: 500;
+        color: var(--text-dim);
+
+        span { font: inherit; }
+    }
+
+    // A long list of sites scrolls in its own place, so the keys stay in sight.
+    .description {
+        max-height: 7lh;
+        overflow-y: auto;
+        font-size: 1.133rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        color: color-mix(in srgb, var(--foreground-color-primary) 84%, transparent);
+    }
+
+    .source {
+        .sunken();
+
+        display: flex;
+        align-items: center;
+        gap: 1.067rem;
+        padding: 0.933rem 1.2rem;
+        border-radius: 1rem;
+        font-size: 1.067rem;
+        line-height: 1.4;
+        color: var(--foreground-color-primary);
+    }
+
+    .source-icon {
+        flex: none;
+        width: 1.467rem;
+        height: 1.467rem;
+        color: var(--text-dim);
+    }
+
+    .host {
+        .cut-at-the-side();
+        font-weight: 600;
+        text-align: -webkit-match-parent;
+        white-space: nowrap;
+    }
+
+    .note, .disclaimer {
+        font-size: 1rem;
+        line-height: 1.45;
+        color: var(--text-dim);
+    }
+}

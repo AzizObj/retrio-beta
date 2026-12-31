@@ -1,0 +1,223 @@
+// Copyright (C) 2026 The Noir Authors
+
+// The previews are drawn in hundredths of their own width.
+@u: 1cqw;
+@text: var(--foreground-color-primary);
+@card-radius: 0.75rem;
+
+.tone(@amount) {
+    background-color: color-mix(in srgb, @text @amount, transparent);
+}
+
+.layouts {
+    flex: 1 1 22rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 0.8rem;
+    overflow: visible;
+}
+
+.dials {
+    flex: 1.7 1 38rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: stretch;
+    gap: 0.8rem;
+    min-inline-size: 0;
+    overflow: visible;
+}
+
+.reset {
+    flex: 1 1 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: 0.267rem;
+    overflow: visible;
+}
+
+.layout-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    container-type: inline-size;
+    border-radius: 0.35rem;
+    background: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
+    box-shadow: 0 0 0 1px var(--surface-background-color);
+}
+
+.content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * @u);
+}
+
+// The top of Home: one large picture from edge to edge, that melts into the rows.
+.hero {
+    flex: none;
+    display: flex;
+    height: calc(30 * @u);
+    padding-inline: calc(4 * @u);
+    background: linear-gradient(200deg, color-mix(in srgb, var(--accent-background-color) 52%, transparent) 0%, transparent 82%);
+
+    .set {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: calc(2 * @u);
+    }
+
+    .hero-title {
+        width: calc(24 * @u);
+        height: calc(3 * @u);
+        border-radius: calc(1 * @u);
+        .tone(70%);
+    }
+
+    .hero-button {
+        width: calc(11 * @u);
+        height: calc(4 * @u);
+        border-radius: calc(1.4 * @u);
+        background-color: var(--accent-background-color);
+    }
+}
+
+.posters {
+    flex: none;
+    display: flex;
+    gap: calc(2 * @u);
+    padding: 0 calc(4 * @u);
+
+    .poster {
+        flex: 1 0 0;
+        aspect-ratio: 1 / 1.464;
+        border-radius: calc(1 * @u);
+        .tone(16%);
+    }
+}
+
+.bar {
+    position: absolute;
+    display: flex;
+    gap: calc(1 * @u);
+    border-radius: calc(3 * @u);
+    background-color: color-mix(in srgb, var(--modal-background-color) 72%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, @text 14%, transparent);
+
+    .tab {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(1.5 * @u);
+        width: calc(6.4 * @u);
+        height: calc(6.4 * @u);
+        border-radius: calc(2 * @u);
+    }
+
+    .tab-icon {
+        flex: none;
+        width: calc(3.6 * @u);
+        height: calc(3.6 * @u);
+        color: @text;
+        opacity: 0.7;
+    }
+
+    .tab-label {
+        display: none;
+        width: calc(8 * @u);
+        height: calc(1.5 * @u);
+        border-radius: calc(1 * @u);
+        .tone(45%);
+    }
+
+    .active {
+        background-color: var(--accent-background-color);
+
+        .tab-icon {
+            color: var(--accent-foreground-color);
+            opacity: 1;
+        }
+    }
+}
+
+.cinema {
+    .hero {
+        padding-inline-start: calc(14 * @u);
+    }
+
+    .posters {
+        padding-inline-start: calc(14 * @u);
+    }
+
+    .bar {
+        top: 50%;
+        inset-inline-start: calc(2 * @u);
+        flex-direction: column;
+        padding: calc(1 * @u);
+        transform: translateY(-50%);
+    }
+}
+
+.dock {
+    .poster {
+        border-radius: calc(2 * @u);
+    }
+
+    .bar {
+        bottom: calc(3 * @u);
+        left: 50%;
+        padding: calc(1 * @u);
+        transform: translateX(-50%);
+    }
+}
+
+.style-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: @card-radius;
+    border: 2px solid var(--surface-background-color);
+    background: var(--slot);
+    transition: border-color 0.2s ease;
+
+    @media (pointer: fine) {
+        &:hover:not(.style-card-selected) {
+            border-color: color-mix(in srgb, var(--foreground-color-primary) 15%, transparent);
+        }
+    }
+}
+
+.style-card-selected {
+    border-color: var(--accent-background-color);
+}
+
+.style-card-preview {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 0.8rem 0.8rem 0;
+}
+
+.style-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.533rem 1.067rem;
+}
+
+.style-card-label {
+    font-size: 1.067rem;
+    font-weight: 600;
+    color: var(--foreground-color-primary);
+}
+
+.style-card-check {
+    width: 1rem;
+    height: 1rem;
+    color: var(--accent-background-color);
+}

@@ -1,0 +1,521 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.month-page {
+    --page-inset: 3.733rem;
+    --page-end: 4.8rem;
+    --window: 42.4rem;
+    // Where the wall starts, under the name of the month and the days of the week.
+    --top: 11.867rem;
+    --gap: 0.533rem;
+
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.window {
+    --window-words: 34.667rem;
+
+    inline-size: var(--window);
+
+    .date {
+        margin-block-end: 1.6rem;
+        font-size: 1.267rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+    }
+
+    .title {
+        --lines: 3;
+        --smallest-fit: 0.55;
+
+        padding-block: 0.2em;
+        margin-block: -0.2em calc(1.333rem - 0.2em);
+        font: 500 calc(5.333rem * var(--fit, 1))/1 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+        overflow-wrap: anywhere;
+    }
+
+    > div > .scores {
+        --imdb-height: 2.133rem;
+        --imdb-size: 2.4rem;
+        --imdb-gap: 0.4rem;
+        --scores-gap: 1.6rem;
+
+        margin-block: -0.933rem 1.6rem;
+        font-size: 1.267rem;
+        font-weight: 700;
+        color: var(--foreground-color-primary);
+    }
+
+    > div > .which {
+        display: flex;
+        flex-direction: column;
+        margin-block-end: 1.867rem;
+        font-size: 1.4rem;
+        font-weight: 500;
+        line-height: 1.5;
+        color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+
+        span {
+            .cut-at-the-side();
+            font: inherit;
+            white-space: nowrap;
+        }
+    }
+
+    .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.933rem;
+        overflow: visible;
+    }
+
+    .main, .key {
+        .key-size();
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .main {
+        .main-key();
+
+        font-size: 1.267rem;
+    }
+
+    .key {
+        .raised-key();
+    }
+
+    .episodes {
+        max-block-size: 34rem;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+}
+
+.side {
+    container-type: inline-size;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--page-inset) var(--page-end);
+    overflow: visible;
+
+    .with-window & {
+        // The wall starts a little after the end of the window.
+        inset-inline-start: calc(var(--window) + 1.6rem);
+    }
+}
+
+.head {
+    position: absolute;
+    inset-block-start: 2.933rem;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    block-size: 4rem;
+    overflow: visible;
+
+    .month {
+        flex: 1;
+        min-inline-size: 0;
+        display: flex;
+        align-items: baseline;
+        gap: 1.467rem;
+        padding-block: 0.2em;
+        margin-block: -0.2em;
+        // The longest month and its year still fit beside the two keys.
+        font: 500 min(3.6rem, 7.4cqi)/1 'NoirClassic', 'NoirArabic', serif;
+        white-space: nowrap;
+        color: var(--foreground-color-primary);
+
+        .name {
+            .cut-at-the-side();
+            padding-block: 0.2em;
+            margin-block: -0.2em;
+            font: inherit;
+        }
+
+        .year {
+            .whole-letters();
+            flex: none;
+            font: 500 0.62em/1 'NoirTechnical', 'NoirArabic', sans-serif;
+            color: var(--text-dim);
+        }
+    }
+
+    .step {
+        .raised-key();
+        .key-size();
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.533rem;
+        min-inline-size: 6.933rem;
+
+        .icon {
+            flex: none;
+            inline-size: 1.333rem;
+            block-size: 1.333rem;
+            color: currentColor;
+            transform: scaleX(var(--reading-direction));
+        }
+    }
+}
+
+.names-of-days {
+    position: absolute;
+    inset-block-start: calc(var(--top) - 2.667rem);
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: var(--gap);
+
+    .name-of-day {
+        .cut-at-the-side();
+        font-size: clamp(0.8rem, 2.2cqi, 1rem);
+        line-height: 1.6rem;
+        white-space: nowrap;
+        color: var(--text-dim);
+        text-align: start;
+    }
+}
+
+.wall {
+    position: absolute;
+    // The dock floats over the last 6rem of the page.
+    inset-block: var(--top) max(1.133rem, calc(var(--floating-nav-clearance, 0rem) - 2rem));
+    inset-inline: 0;
+    container-type: size;
+    overflow: visible;
+}
+
+// All the weeks fit without scrolling, whatever the height of the page.
+.weeks {
+    --step: min(11.133rem, 100cqh / var(--weeks));
+    --day: calc(var(--step) - 1.8rem);
+
+    overflow: visible;
+
+    &.six {
+        --day: calc(var(--step) - 1.667rem);
+    }
+}
+
+.week {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: var(--gap);
+    block-size: var(--step);
+    overflow: visible;
+
+    > :first-child {
+        grid-column-start: calc(var(--from) + 1);
+    }
+}
+
+// It runs under the days of this month: used up to today, and then new.
+.tape {
+    --column: calc((100% + var(--gap)) / 7);
+
+    position: absolute;
+    inset-block-start: var(--day);
+    inset-inline-start: calc(var(--from) * var(--column));
+    inline-size: calc(var(--length) * var(--column) - var(--gap));
+    block-size: 0.4rem;
+    border-radius: 0 0 2px 2px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--foreground-color-primary) 34%, var(--background-color-primary)) 0%, color-mix(in srgb, var(--foreground-color-primary) 14%, var(--background-color-primary)) 100%);
+
+    .played {
+        block-size: 100%;
+        inline-size: min(100%, calc(100% * var(--past) / var(--length)));
+        background: linear-gradient(180deg, color-mix(in srgb, var(--signal) 76%, var(--foreground-color-primary)) 0%, var(--signal) 40%, color-mix(in srgb, var(--signal) 78%, black) 100%);
+    }
+}
+
+.frame {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    background-color: var(--ground-deep);
+
+    .picture {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+}
+
+.day {
+    position: relative;
+    block-size: var(--day);
+    border-radius: 0.6rem 0.6rem 1px 1px;
+
+    .number {
+        position: absolute;
+        inset-block-start: 0.733rem;
+        inset-inline-start: 0.8rem;
+        font: 600 1.4rem/1 'NoirTechnical', 'NoirArabic', sans-serif;
+        color: color-mix(in srgb, var(--foreground-color-primary) 46%, transparent);
+    }
+
+    &.past .number {
+        color: color-mix(in srgb, var(--foreground-color-primary) 34%, transparent);
+    }
+
+    &.lit .number {
+        color: color-mix(in srgb, var(--foreground-color-primary) 94%, transparent);
+    }
+
+    &.lit.past .number {
+        color: color-mix(in srgb, var(--foreground-color-primary) 56%, transparent);
+    }
+
+    &.today .number, &.lit.today .number {
+        inset-block-start: 0.533rem;
+        inset-inline-start: 0.533rem;
+        padding: 0.333rem 0.6rem;
+        border-radius: 0.533rem;
+        background: var(--foreground-color-primary);
+        color: var(--background-color-primary);
+    }
+}
+
+.lit {
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+
+    .pictures {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        gap: 2px;
+        border-radius: inherit;
+    }
+
+    .shade {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background:
+            linear-gradient(0deg, color-mix(in srgb, var(--ground-deep) 92%, transparent) 0%, color-mix(in srgb, var(--ground-deep) 66%, transparent) 26%, transparent 58%),
+            linear-gradient(calc(180deg - 45deg * var(--reading-direction)), color-mix(in srgb, var(--ground-deep) 72%, transparent) 0%, transparent 36%);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 42%, transparent);
+    }
+
+    .names {
+        position: absolute;
+        inset-block-end: 0.667rem;
+        inset-inline: 0.8rem 0.267rem;
+        display: flex;
+        flex-direction: column;
+        text-align: start;
+        overflow: visible;
+    }
+
+    .name, .count {
+        .cut-at-the-side();
+        white-space: nowrap;
+    }
+
+    // It gets smaller before it is cut.
+    .name {
+        --lines: 1;
+        --smallest-fit: 0.7;
+
+        font: 500 calc(1.267rem * var(--fit, 1))/1.16 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+    }
+
+    .count {
+        margin-block-start: 0.2rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: color-mix(in srgb, var(--foreground-color-primary) 76%, transparent);
+    }
+
+    .single .name {
+        --lines: 2;
+        --smallest-fit: 0.6;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    &.past {
+        .pictures {
+            opacity: 0.4;
+        }
+
+        .names {
+            opacity: 0.62;
+        }
+    }
+
+    &:hover .pictures, &:focus-visible .pictures {
+        opacity: 1;
+    }
+
+    &:hover, &:focus-visible {
+        outline-color: color-mix(in srgb, var(--foreground-color-primary) 34%, transparent);
+    }
+
+    &.chosen {
+        z-index: 1;
+        outline-color: var(--foreground-color-primary);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7);
+    }
+}
+
+.episodes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.episode {
+    .focus-ring(-2px);
+
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.133rem;
+    block-size: 4.267rem;
+    padding-inline: 1.067rem;
+    margin-inline-start: -1.067rem;
+    border-radius: 0.8rem;
+    text-align: start;
+
+    &:hover, &:focus-visible {
+        background: color-mix(in srgb, var(--foreground-color-primary) 12%, transparent);
+    }
+
+    .show, .which {
+        .cut-at-the-side();
+        white-space: nowrap;
+    }
+
+    .show {
+        font: 500 1.6rem/1.25 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+    }
+
+    .which {
+        font-size: 1.067rem;
+        font-weight: 500;
+        color: var(--text-dim);
+    }
+}
+
+// In the sheet, where the days have no window.
+.episode:has(.frame) {
+    display: grid;
+    grid-template-columns: 7.143rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 1.067rem;
+    margin-inline-start: 0;
+
+    .frame {
+        grid-row: 1 / 3;
+        block-size: 3.6rem;
+        border-radius: 0.533rem;
+    }
+}
+
+.nothing {
+    position: absolute;
+    inset-block: 14.8rem 0;
+    inset-inline: 0;
+    overflow-y: auto;
+}
+
+.quiet .head {
+    inset-block-start: 3.733rem;
+
+    .month {
+        font-size: min(4rem, 7.4cqi);
+    }
+}
+
+@media (max-width: @medium) {
+    .month-page {
+        --page-end: 2.857rem;
+        --window: 31.429rem;
+    }
+
+    .window {
+        --window-words: 25rem;
+
+        .title {
+            font-size: calc(3.714rem * var(--fit, 1));
+        }
+    }
+}
+
+@media (max-width: @xsmall) {
+    .month-page {
+        --page-inset: 1.714rem;
+        --page-end: 2.857rem;
+    }
+
+    .lit .names {
+        display: none;
+    }
+}
+
+@media (max-height: 759px) {
+    .month-page {
+        --top: 8.286rem;
+    }
+
+    .head, .quiet .head {
+        inset-block-start: 1.143rem;
+    }
+
+    .nothing {
+        inset-block-start: 6.571rem;
+    }
+}
+
+@container (max-height: 42rem) {
+    .lit .name { font-size: calc(1.067rem * var(--fit, 1)); }
+}
+
+// In a narrow wall the name needs the whole width of its day. The side of the page says how many episodes there are.
+@container (max-width: 52rem) {
+    .lit .names { inset-inline: 0.4rem 0.2rem; }
+
+    .lit .name { --smallest-fit: 0.6; }
+
+    .lit .names > .count:not(:first-child) { display: none; }
+}
+
+// In a low wall one line has room under the number of the day. The side of the page names the rest.
+@container (max-height: 34rem) {
+    .lit .single .name {
+        --lines: 1;
+    }
+
+    .lit .names > :nth-child(n + 2) {
+        display: none;
+    }
+}
+
+@media (max-height: 640px) {
+    .lit .names {
+        display: none;
+    }
+}

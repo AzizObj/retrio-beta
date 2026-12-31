@@ -1,0 +1,23 @@
+// Copyright (C) 2026 The Noir Authors
+
+// What a person wrote on the paper of the tape, 356 by 172 of the drawing.
+.tape-label() {
+    position: absolute;
+    inset-block-start: calc(18 * var(--k));
+    inset-inline: calc(22 * var(--k));
+    block-size: calc(172 * var(--k));
+    border-radius: calc(9 * var(--k));
+    color: var(--background-color-primary);
+}
+
+// The three stripes that go behind the window.
+.tape-stripes(@color) {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(119 * var(--k));
+    block-size: calc(28 * var(--k));
+    background: linear-gradient(180deg,
+        @color 21.43%, transparent 21.43% 39.29%,
+        color-mix(in srgb, @color 72%, transparent) 39.29% 60.71%, transparent 60.71% 78.57%,
+        color-mix(in srgb, @color 44%, transparent) 78.57%);
+}

@@ -1,0 +1,64 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+@width: 3.867rem;
+@height: 2.133rem;
+@thumb-width: 1.733rem;
+@thumb-height: 1.467rem;
+@inset: 0.267rem;
+
+.toggle-container {
+    .focus-ring(3px);
+
+    position: relative;
+    overflow: visible;
+    border-radius: @height;
+
+    .toggle {
+        position: relative;
+        width: @width;
+        height: @height;
+        border-radius: @height;
+        background-color: var(--slot);
+        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 0 0 1.5px var(--slot-edge);
+
+        // The two faces lie on each other, so the change is a fade and not a new paint of the colors.
+        &::before, &::after {
+            content: '';
+            position: absolute;
+            top: calc((@height - @thumb-height) / 2);
+            inset-inline-start: @inset;
+            width: @thumb-width;
+            height: @thumb-height;
+            border-radius: @thumb-height;
+            transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.15s ease-out;
+        }
+
+        &::before {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) 70%, var(--foreground-color-primary)) 0%, color-mix(in srgb, var(--background-color-primary) 80%, var(--foreground-color-primary)) 100%);
+            box-shadow: inset 0 1px 0 var(--key-light), 0 2px 0 var(--lip), 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        &::after {
+            .cream-face();
+
+            opacity: 0;
+        }
+    }
+
+    &:global(.checked) .toggle {
+        &::before, &::after {
+            transform: translateX(calc((@width - @thumb-width - @inset * 2) * var(--reading-direction)));
+        }
+
+        &::before {
+            opacity: 0;
+        }
+
+        &::after {
+            opacity: 1;
+        }
+    }
+}

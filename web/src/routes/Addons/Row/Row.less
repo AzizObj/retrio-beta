@@ -1,0 +1,140 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.line {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+
+    // The raised face is there all the time and only comes into sight, so moving along the list draws nothing new.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 1.333rem;
+        background: linear-gradient(180deg, var(--key-top-hover) 0%, var(--key-bottom-hover) 100%);
+        box-shadow: inset 0 1px 0 var(--key-light-hover), 0 14px 26px rgba(0, 0, 0, 0.5);
+        outline: 3px solid var(--foreground-color-primary);
+        outline-offset: 2px;
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+    }
+
+    &.chosen::before {
+        opacity: 1;
+    }
+}
+
+.row {
+    .focus-ring(2px);
+
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.333rem;
+    block-size: 6.133rem;
+    padding-inline: 1.333rem 1.733rem;
+    border-radius: 1.333rem;
+}
+
+.logo {
+    inline-size: 3.467rem;
+    block-size: 3.467rem;
+}
+
+.words {
+    .whole-letters();
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1.333rem;
+}
+
+.name {
+    .whole-letters();
+    --lines: 2;
+    --smallest-fit: 0.7;
+
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 0.15em;
+    font: 500 calc(2.067rem * var(--fit, 1))/1.1 'NoirClassic', 'NoirArabic', serif;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+}
+
+.types {
+    .whole-letters();
+    flex: 0 1 auto;
+    max-inline-size: 45%;
+    display: flex;
+    align-items: center;
+    gap: 0.533rem;
+    color: var(--text-faint);
+
+    .check {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: var(--foreground-color-primary);
+    }
+
+    .types-label {
+        .cut-at-the-side();
+        font-size: 1.033rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: inherit;
+    }
+}
+
+.chosen, .row:hover {
+    .name {
+        color: var(--foreground-color-primary);
+    }
+
+    .types {
+        color: var(--text-dim);
+    }
+}
+
+.more {
+    .flat-key();
+
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3.067rem;
+    block-size: 3.067rem;
+
+    .icon {
+        inline-size: 1.6rem;
+        block-size: 1.6rem;
+        color: currentColor;
+    }
+}
+
+@media (max-width: @medium) {
+    .words {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .name {
+        flex: none;
+        font-size: 1.733rem;
+    }
+
+    .types {
+        max-inline-size: 100%;
+    }
+}

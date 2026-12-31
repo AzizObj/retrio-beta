@@ -1,0 +1,41 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.search-bar-container {
+    .sunken();
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.8rem;
+    height: 3.467rem;
+    padding: 0 1.067rem;
+    border-radius: 1rem;
+    cursor: text;
+
+    &:focus-within {
+        box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 2px var(--foreground-color-primary);
+    }
+
+    .search-input {
+        flex: 1;
+        font-size: 1.133rem;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        color: var(--foreground-color-primary);
+
+        &::placeholder {
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+    }
+
+    .icon {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--foreground-color-primary);
+        opacity: 0.6;
+    }
+}

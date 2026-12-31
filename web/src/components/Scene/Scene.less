@@ -1,0 +1,80 @@
+// Copyright (C) 2026 The Noir Authors
+
+.scene {
+    // The height that the picture may take, and how much of it it has at least: in a narrow place it then loses a little of
+    // both sides.
+    --room: 100cqb;
+    --least-height: 0;
+
+    container-type: size;
+    pointer-events: none;
+    overflow: clip;
+}
+
+.layer, .shade {
+    position: absolute;
+    inset: 0;
+}
+
+.layer {
+    background-color: var(--background-color-primary);
+
+    // Without a picture the scene of the theme is there.
+    &.empty { background-color: transparent; }
+
+    &.enter { animation: scene-in 300ms ease-out both; }
+}
+
+// The colors of the picture without a single line of it. It is drawn small and made large, so the blur costs next to nothing.
+.light {
+    position: absolute;
+    inset: 43.75%;
+    inline-size: 12.5%;
+    block-size: 12.5%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    transform: scale(9.6);
+    filter: blur(0.533rem) saturate(0.85) brightness(0.5);
+}
+
+// The whole picture, as large as its place takes it.
+.picture {
+    --wide: calc(var(--room) * 16 / 9);
+    --size: max(min(100cqi, var(--wide)), var(--wide) * var(--least-height));
+
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: var(--size);
+    max-inline-size: none;
+    aspect-ratio: 16 / 9;
+    mask-image: var(--melt-side), linear-gradient(0deg, transparent, rgba(0, 0, 0, 0.14) 8%, rgba(0, 0, 0, 0.5) 20%, rgba(0, 0, 0, 0.86) 32%, #000 42%);
+    mask-composite: intersect;
+    // Two masks leave the outermost pixels of a picture that starts between two of them, and those stood there as a thin line.
+    clip-path: inset(0 calc(max(0, -1 * var(--melting)) * 1px) 1px calc(max(0, var(--melting)) * 1px));
+}
+
+// Where it is wider than its place, both sides give the same.
+.end .picture {
+    --melting: var(--reading-direction);
+    --melt-side: linear-gradient(calc(90deg * var(--reading-direction)), transparent, rgba(0, 0, 0, 0.14) 6%, rgba(0, 0, 0, 0.5) 15%, rgba(0, 0, 0, 0.86) 24%, #000 32%);
+
+    inset-inline-end: min(0px, calc((100cqi - var(--size)) / 2));
+}
+
+.start .picture {
+    --melting: calc(-1 * var(--reading-direction));
+    --melt-side: linear-gradient(calc(-90deg * var(--reading-direction)), transparent, rgba(0, 0, 0, 0.14) 4%, rgba(0, 0, 0, 0.5) 10%, rgba(0, 0, 0, 0.86) 16%, #000 22%);
+
+    inset-inline-start: min(0px, calc((100cqi - var(--size)) / 2));
+}
+
+@keyframes scene-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layer.enter { animation: none; }
+}
+
+:global(html[data-ui-motion="off"]) .layer.enter { animation: none; }

@@ -1,0 +1,8 @@
+// Copyright (C) 2026 The Noir Authors
+
+.wave {
+    background: color-mix(in srgb, var(--foreground-color-primary) 26%, transparent);
+    mask: url('./art/wave-mask.svg') center / 100% 100% no-repeat;
+    div { background: var(--signal); height: 100%; transform-origin: left; transition: transform 400ms ease-out; }
+    :global(html[dir='rtl']) & div { transform-origin: right; }
+}

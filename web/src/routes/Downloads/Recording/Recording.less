@@ -1,0 +1,282 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/BigTape/label.less';
+
+@move: 400ms ease-out;
+
+.shade(@part) {
+    @mixed: color-mix(in srgb, var(--ground-deep) @part, transparent);
+}
+
+.recording {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 2.933rem;
+    min-block-size: 28.267rem;
+    padding: 2.533rem;
+    border-radius: 1.867rem;
+    box-shadow: 0 26px 50px rgba(0, 0, 0, 0.5);
+    overflow: visible;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 15%, transparent), inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 18%, transparent);
+        pointer-events: none;
+    }
+}
+
+// The film itself, under a shade that is thick where the words are.
+.scene {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tint) 45%, var(--ground-deep));
+}
+
+.background {
+    // The whole picture, where the shade is open, and both its sides melt into the color of the tape.
+    --size: min(100cqi, 100cqb * 16 / 9);
+
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(66cqi - var(--size) / 2);
+    inline-size: var(--size);
+    aspect-ratio: 16 / 9;
+    object-position: center 30%;
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+
+.shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(calc(90deg * var(--reading-direction)), .shade(80%)[@mixed] 0%, .shade(55%)[@mixed] 46%, transparent 62%, transparent 70%, .shade(74%)[@mixed] 82%, .shade(80%)[@mixed] 100%);
+}
+
+.failed .scene {
+    filter: grayscale(1) brightness(0.8);
+}
+
+.tape {
+    --k: 0.0913rem;
+}
+
+.label {
+    .tape-label();
+}
+
+.stripes {
+    .tape-stripes(var(--signal));
+}
+
+.writing {
+    position: absolute;
+    inset-inline: calc(14 * var(--k));
+    inset-block: calc(10 * var(--k)) calc(62 * var(--k));
+}
+
+.name {
+    --lines: 1;
+    --smallest-fit: 0.6;
+
+    font: 500 calc(34 * var(--k) * var(--fit, 1))/1.24 'NoirClassic', 'NoirArabic', serif;
+}
+
+.episode {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--background-color-primary) 68%, var(--foreground-color-primary));
+}
+
+.progress {
+    position: relative;
+    flex: 0 1 21.733rem;
+    min-inline-size: 0;
+    padding-block-start: 0.133rem;
+    overflow: visible;
+}
+
+.percent {
+    --size: 7.733rem;
+
+    display: block;
+}
+
+.time {
+    margin-block-start: 0.933rem;
+    font-size: 1.667rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--foreground-color-primary);
+}
+
+.stopped {
+    margin-block: 1.467rem 0.8rem;
+    font: 500 2.933rem/1.2 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}
+
+.reason {
+    .room-under-the-last-line();
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--warning-color);
+}
+
+.bar {
+    position: relative;
+    block-size: 1.067rem;
+    margin-block: 1.333rem 0.8rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--ground-deep) 78%, transparent);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 13%, transparent);
+    overflow: visible;
+}
+
+.track {
+    position: absolute;
+    inset: 3px;
+    border-radius: 0.4rem;
+}
+
+// Both only move, so a second of the download draws nothing anew.
+.fill, .handle-place {
+    inline-size: 100%;
+    block-size: 100%;
+    transition: transform @move;
+}
+
+.fill {
+    border-radius: 0.4rem;
+    background: linear-gradient(180deg, var(--signal-top) 0%, var(--signal) 55%);
+    transform: translateX(calc((var(--done) - 100%) * var(--reading-direction)));
+}
+
+.failed .fill {
+    background: color-mix(in srgb, var(--foreground-color-primary) 55%, var(--background-color-primary));
+}
+
+.handle-place {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--done) * var(--reading-direction)));
+    overflow: visible;
+}
+
+.handle {
+    position: absolute;
+    inset-block-start: -0.533rem;
+    inset-inline-start: -0.4rem;
+    inline-size: 0.8rem;
+    block-size: 2.133rem;
+    border-radius: 0.4rem;
+    background: linear-gradient(calc(90deg * var(--reading-direction)), var(--foreground-color-primary) 0%, color-mix(in srgb, var(--foreground-color-primary) 82%, var(--background-color-primary)) 100%);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+
+.sizes {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.067rem;
+    min-block-size: 1.4lh;
+    font-size: 1.133rem;
+    font-weight: 500;
+    line-height: 1.4;
+
+    .size {
+        font-size: inherit;
+        font-variant-numeric: tabular-nums;
+        color: color-mix(in srgb, var(--foreground-color-primary) 80%, transparent);
+    }
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.933rem;
+    margin-block-start: 1.733rem;
+    // Longer words than these go on beside the line.
+    inline-size: max-content;
+    max-inline-size: 28rem;
+    overflow: visible;
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    display: flex;
+    align-items: center;
+    gap: 0.667rem;
+    white-space: nowrap;
+
+    &.main {
+        .main-key();
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+}
+
+@container (max-width: 104rem) {
+    .background {
+        inset-inline: auto 0;
+        mask-image: linear-gradient(calc(90deg * var(--reading-direction)), transparent, #000 34%);
+    }
+
+    .shade {
+        background: linear-gradient(calc(90deg * var(--reading-direction)), .shade(80%)[@mixed] 0%, .shade(55%)[@mixed] 60%, transparent 100%);
+    }
+}
+
+@media (max-width: @small) {
+    .recording {
+        gap: 2rem;
+        min-block-size: 0;
+        padding: 2rem;
+    }
+
+    .tape {
+        --k: 0.0679rem;
+    }
+
+    .percent {
+        --size: 5.143rem;
+    }
+
+    .stopped {
+        margin-block-start: 0;
+    }
+
+    .keys {
+        margin-block-start: 1.333rem;
+        max-inline-size: 100%;
+    }
+}
+
+@media (max-width: @xxsmall) {
+    .recording {
+        flex-direction: column;
+        padding: 1.333rem;
+    }
+
+    .progress {
+        flex-basis: auto;
+        inline-size: 100%;
+    }
+}

@@ -1,0 +1,24 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.waiting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.533rem;
+    overflow: visible;
+
+    // It is read here and typed on another screen, so every letter stands for itself.
+    .code {
+        .whole-letters();
+        padding-inline: 0.8rem;
+        font-size: 1.733rem;
+        font-weight: 700;
+        line-height: 1.38;
+        letter-spacing: 0.18em;
+        color: var(--foreground-color-primary);
+        user-select: text;
+    }
+}

@@ -1,0 +1,77 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.main-nav-bars-container {
+    position: relative;
+    isolation: isolate;
+    margin-inline: var(--safe-area-inset-left) var(--safe-area-inset-right);
+    inline-size: calc(100% - var(--safe-area-inset-left) - var(--safe-area-inset-right));
+    block-size: calc(100% - var(--safe-area-inset-bottom));
+
+    .vertical-nav-bar {
+        position: absolute;
+        inset-block: var(--safe-area-inset-top) 0;
+        inset-inline-start: 0;
+        z-index: 2;
+    }
+
+    .page {
+        position: absolute;
+        inset-block: var(--safe-area-inset-top) 0;
+        inset-inline: var(--vertical-nav-bar-size) 0;
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+
+        &.wide {
+            --rail-room: var(--vertical-nav-bar-size);
+
+            inset-inline-start: 0;
+        }
+    }
+
+    .page-head {
+        flex: none;
+        z-index: 1;
+    }
+
+    .nav-content-container {
+        position: relative;
+        flex: 1;
+        min-block-size: 0;
+        z-index: 0;
+    }
+}
+
+@media @phone {
+    .main-nav-bars-container {
+        .vertical-nav-bar {
+            inset-block-start: auto;
+        }
+
+        .page {
+            inset-inline-start: 0;
+            inset-block-end: var(--vertical-nav-bar-size);
+
+            &.wide { --rail-room: 0rem; }
+        }
+    }
+}
+
+@media @desktop {
+    :global(html[data-ui-layout="cinema"]) .main-nav-bars-container .vertical-nav-bar {
+        inset-block: 50% auto;
+        inset-inline-start: 0.45rem;
+        inline-size: auto;
+        border-radius: 1.5rem;
+        transform: translateY(-50%);
+    }
+
+    :global(html[data-ui-layout="dock"]) .main-nav-bars-container .vertical-nav-bar {
+        inset-block: auto 1.25rem;
+        inset-inline-start: 50%;
+        inline-size: auto;
+        transform: translateX(calc(-50% * var(--reading-direction)));
+    }
+}

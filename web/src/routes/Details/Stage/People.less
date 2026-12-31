@@ -1,0 +1,52 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+// A line that is longer than its place goes on under the end of it.
+.faded-end(@to-end) {
+    mask-image: linear-gradient(@to-end, black calc(100% - 3.2rem), transparent);
+}
+
+.people {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    gap: 2.133rem;
+    margin-top: 0.933rem;
+    // The marks of the keyboard need room around the names.
+    margin-inline: -0.4rem;
+    padding-inline: 0.4rem 3.2rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    font-size: 1.067rem;
+    font-weight: 500;
+    line-height: 2rem;
+    white-space: nowrap;
+    .faded-end(to right);
+}
+
+:global(html[dir="rtl"]) .people {
+    .faded-end(to left);
+}
+
+.group {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.067rem;
+    overflow: visible;
+}
+
+.label {
+    color: var(--text-faint);
+}
+
+.person {
+    .quiet-key();
+    .focus-ring(-2px);
+
+    flex: none;
+    border-radius: 0.4rem;
+}

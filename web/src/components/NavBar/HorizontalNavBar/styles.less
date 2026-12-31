@@ -1,0 +1,102 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/parts.less';
+
+.page-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3.2rem;
+    padding: 0.8rem 1rem;
+    overflow: visible;
+
+    .back {
+        .quiet-key();
+
+        display: grid;
+        place-items: center;
+        inline-size: 3.2rem;
+        block-size: 3.2rem;
+        border-radius: 50%;
+    }
+
+    .icon {
+        inline-size: 1.4rem;
+        block-size: 1.4rem;
+        color: currentColor;
+        transform: scaleX(var(--reading-direction));
+    }
+
+    .title {
+        .whole-letters();
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--foreground-color-primary);
+    }
+
+    .search-bar {
+        inline-size: min(100%, 38rem);
+        block-size: 3.467rem;
+    }
+
+    .hdr-indicator {
+        margin-inline-start: auto;
+    }
+}
+
+:global(.route-content) > :has(> .framed) {
+    --detail-rail-size: var(--vertical-nav-bar-size);
+    --horizontal-nav-bar-size: 5.5rem;
+    position: relative;
+    inline-size: calc(100% - var(--detail-rail-size));
+    margin-inline-start: var(--detail-rail-size);
+}
+
+.framed {
+    .rail {
+        position: fixed;
+        inset-block: var(--safe-area-inset-top) auto;
+        inset-inline-start: var(--safe-area-inset-left);
+        block-size: calc(var(--dynamic-viewport-height) - var(--safe-area-inset-top) - var(--safe-area-inset-bottom));
+        z-index: 2;
+    }
+}
+
+@media @desktop {
+    :global(html[data-ui-layout="cinema"]) .framed .rail {
+        inset-block-start: 50%;
+        inset-inline-start: calc(var(--safe-area-inset-left) + 0.45rem);
+        block-size: auto;
+        inline-size: auto;
+        border-radius: 1.5rem;
+        transform: translateY(-50%);
+    }
+
+    :global(html[data-ui-layout="dock"]) .framed .rail {
+        inset-block: auto calc(var(--safe-area-inset-bottom) + 1.25rem);
+        inset-inline-start: 50%;
+        inline-size: auto;
+        block-size: auto;
+        transform: translateX(calc(-50% * var(--reading-direction)));
+    }
+}
+
+@media @phone {
+    :global(.route-content) > :has(> .framed) {
+        --detail-rail-size: 0px;
+        block-size: calc(100% - var(--vertical-nav-bar-size));
+    }
+
+    .framed .rail {
+        position: fixed;
+        inset: auto 0 var(--safe-area-inset-bottom);
+        block-size: var(--vertical-nav-bar-size);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-head .back {
+        transition: none;
+    }
+}

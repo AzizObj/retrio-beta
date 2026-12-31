@@ -1,0 +1,64 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.subtitles {
+    overflow: visible;
+    .switch { zoom: 1.26; }
+    hr { margin: 1.2rem 0 0.867rem; height: 2px; background: var(--slot); box-shadow: 0 1px 0 var(--hair); }
+    .setting { padding-inline-end: 0; }
+    .none { padding: 0.8rem 1.2rem; font-size: 1.2rem; line-height: 1.6; color: var(--text-dim); }
+}
+
+.row, .chosen {
+    .menu-row();
+    overflow: visible;
+    min-height: 3.733rem;
+    padding-inline: 1.2rem;
+    margin-block-start: 0.133rem;
+    font-size: 1.333rem;
+    border-radius: 1rem;
+    color: color-mix(in srgb, var(--foreground-color-primary) 80%, transparent);
+    justify-content: space-between;
+    svg { width: 1.333rem; height: 1.333rem; flex: none; transform: scaleX(var(--reading-direction)); }
+}
+
+.chosen {
+    .raised-key(0);
+    padding-inline-end: 0.467rem;
+    .chosen-language { font: inherit; flex: 1; padding-block: 0.6rem; }
+    .variants {
+        display: flex;
+        align-items: center;
+        flex: none;
+        font-size: 1.133rem;
+        font-weight: 500;
+        span { .whole-letters(); padding-inline: 0.4rem; }
+        & > div {
+            display: grid;
+            place-items: center;
+            min-width: 2.667rem;
+            height: 2.8rem;
+            border-radius: 0.733rem;
+            &:hover { background: var(--hair); }
+        }
+    }
+}
+.heading {
+    margin: 1.067rem 1rem 0.4rem;
+    font-size: 1.067rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text-faint);
+}
+.others {
+    min-height: 3.2rem;
+    padding-inline: 1rem;
+    small { margin-inline: auto 0.8rem; font-size: 1.133rem; color: var(--text-faint); }
+}
+// It opens what most people do not need.
+.fold {
+    min-height: 2.933rem;
+    small { overflow: visible; margin-inline-start: auto; font-size: 1.067rem; color: var(--text-faint); font-weight: 500; }
+}
+.more { margin-block-start: 0.867rem; }

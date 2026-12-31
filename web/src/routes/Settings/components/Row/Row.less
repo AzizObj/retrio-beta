@@ -1,0 +1,135 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@found: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
+
+@keyframes hit {
+    0%, 55% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.row {
+    .sunken();
+
+    --row-start: 1.333rem;
+    --row-end: 1.2rem;
+
+    flex: 1 1 100%;
+    border-radius: 1.067rem;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    // A control that leaves its name too little room goes under it.
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    min-block-size: 5.067rem;
+    padding-block: 0.8rem;
+    padding-inline: var(--row-start) var(--row-end);
+    overflow: visible;
+
+    // Only keys, without a name: they stand on the metal.
+    &.end {
+        min-block-size: 0;
+        padding: 0.267rem 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    &:focus {
+        outline: 2px solid var(--foreground-color-primary);
+        outline-offset: calc(-1 * var(--focus-outline-size));
+    }
+
+    // The row a search led to lights up for a moment.
+    &.hit::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: @found;
+        pointer-events: none;
+        animation: hit 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    .heading {
+        overflow: visible;
+        flex: 1 1 9.6rem;
+        display: flex;
+        align-items: center;
+        gap: 0.933rem;
+        min-inline-size: 0;
+
+        // A text of some lines needs more room than a name does.
+        &:has(.description) { flex-basis: 18rem; }
+
+        .icon {
+            flex: none;
+            inline-size: 1.75rem;
+            block-size: 1.75rem;
+            color: var(--foreground-color-primary);
+        }
+
+        .text {
+            .whole-letters();
+            flex: 1;
+        }
+
+        .label {
+            .whole-letters();
+            display: flex;
+            align-items: center;
+            gap: 0.533rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.38;
+            color: var(--foreground-color-primary);
+        }
+
+        .description {
+            .whole-letters();
+            margin-block-start: 0.067rem;
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--text-dim);
+        }
+    }
+
+    .control {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.533rem;
+        min-inline-size: 0;
+        overflow: visible;
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .row {
+        --row-start: 1rem;
+        --row-end: 1rem;
+
+        gap: 1rem;
+
+        &.stack {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.8rem;
+
+            .control {
+                inline-size: 100%;
+                justify-content: flex-start;
+            }
+        }
+    }
+}

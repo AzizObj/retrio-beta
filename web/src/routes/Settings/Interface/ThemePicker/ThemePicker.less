@@ -1,0 +1,164 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+@card-radius: 0.75rem;
+
+// The theme of the name on one side, and the three places beside it.
+.theme-picker {
+    display: grid;
+    grid-template: repeat(3, 6.4rem) / 5fr 6fr;
+    gap: 0.8rem;
+    overflow: visible;
+
+    @container unit (max-width: 44rem) {
+        grid-template: 11rem repeat(3, 6rem) / minmax(0, 1fr);
+    }
+}
+
+.identity {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    grid-row: 1 / 4;
+
+    @container unit (max-width: 44rem) { grid-row: auto; }
+
+    padding: 1.6rem 1.75rem 1.25rem;
+    border-radius: @card-radius;
+    border: 2px solid var(--surface-background-color);
+    transition: border-color 0.2s ease;
+
+    &:hover:not(.selected) {
+        border-color: color-mix(in srgb, var(--foreground-color-primary) 25%, transparent);
+    }
+
+    &:focus-visible {
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+    }
+
+    .scene-art .scene-picture {
+        object-position: 50% 38%;
+    }
+
+    .wordmark {
+        flex: none;
+        align-self: flex-start;
+        // The letters are tall, so it is as high as the card leaves above the line about it.
+        height: 7rem;
+        max-width: 80%;
+
+        @container unit (max-width: 44rem) { height: 5.75rem; }
+    }
+
+    .about {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        overflow: visible;
+
+        span { .whole-letters(); }
+
+        .check {
+            flex: none;
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+}
+
+// The name stands on a shade of the theme itself, so it reads on the brightest part of any scene.
+.featured {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0 1.6rem;
+    border-radius: @card-radius;
+    border: 2px solid var(--surface-background-color);
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        inset-inline-start: 0;
+        width: 70%;
+        z-index: -1;
+        background: linear-gradient(calc(90deg * var(--reading-direction)), color-mix(in srgb, var(--band-shade) 82%, transparent) 0%, transparent 100%);
+    }
+
+    @media (pointer: fine) {
+        &:hover:not(.selected) {
+            border-color: color-mix(in srgb, var(--foreground-color-primary) 25%, transparent);
+        }
+    }
+
+    &:focus-visible {
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+    }
+
+    .scene-art .scene-picture {
+        object-position: 70% 42%;
+    }
+
+    .featured-name {
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+
+        > span { .whole-letters(); }
+
+        .check {
+            flex: none;
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+    }
+
+    .featured-about {
+        .cut-at-the-side();
+        font-size: 0.85rem;
+        opacity: 0.85;
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .featured {
+        transition: none;
+    }
+}
+
+.oled { margin-block-start: 0.8rem; }
+
+.selected {
+    border-color: var(--accent-background-color);
+}
+
+.scene-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+
+    .scene-picture {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 60% 20%;
+    }
+}

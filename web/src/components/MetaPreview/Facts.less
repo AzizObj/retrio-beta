@@ -1,0 +1,85 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0 0.4rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow: visible;
+
+    .fact {
+        .cut-at-the-side();
+        flex: none;
+        max-width: 100%;
+        font-size: inherit;
+        white-space: nowrap;
+    }
+}
+
+// Between other facts nothing waits for scores that may never come.
+.of-facts:empty { display: none; }
+
+.scores {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem var(--scores-gap, 1rem);
+    max-width: 100%;
+    min-height: var(--imdb-height, 3rem);
+    font-variant-numeric: tabular-nums;
+    overflow: visible;
+}
+
+.imdb, .score {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--imdb-gap, 1rem);
+    height: var(--imdb-height, 3rem);
+    padding: 0 0.5rem;
+    margin: 0 -0.5rem;
+    border-radius: 0.5rem;
+
+    .rating {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    .icon {
+        flex: none;
+        width: var(--imdb-size, 3rem);
+        height: var(--imdb-size, 3rem);
+        margin: var(--imdb-margin, 0);
+        color: var(--color-imdb);
+        background: linear-gradient(#000000, #000000) center / 66% 28% no-repeat;
+    }
+
+    &[href]:hover, &[href]:focus {
+        background-color: var(--surface-background-color);
+    }
+
+    &:not([href]) { cursor: inherit; }
+}
+
+.score {
+    gap: 0.5em;
+
+    .mark {
+        flex: none;
+        width: 1.35em;
+        height: 1.35em;
+
+        &.dots {
+            width: 2.5em;
+            height: 1em;
+        }
+    }
+}

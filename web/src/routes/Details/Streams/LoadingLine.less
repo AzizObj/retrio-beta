@@ -1,0 +1,48 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '../variables.less';
+
+.loading-line {
+    position: relative;
+    height: 2px;
+    margin: 0.75rem 0.25rem 0;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 6%, transparent);
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity 0.3s @ease;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 30%;
+        border-radius: inherit;
+        background-color: var(--accent-background-color);
+    }
+
+    &.active {
+        opacity: 1;
+
+        &::after {
+            animation: streams-loading 1.4s @ease infinite;
+        }
+    }
+}
+
+@keyframes streams-loading {
+    from {
+        inset-inline-start: -30%;
+    }
+
+    to {
+        inset-inline-start: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-line.active::after {
+        animation-duration: 3s;
+    }
+}

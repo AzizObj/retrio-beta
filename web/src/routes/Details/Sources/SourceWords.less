@@ -1,0 +1,65 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '../variables.less';
+
+// A little stronger than the other quiet texts, because a bright picture shines through the card.
+@quiet: ~"color-mix(in srgb, var(--foreground-color-primary) 80%, transparent)";
+
+.words {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.875rem;
+    min-width: 0;
+
+    // Always on the left. Without a line for the side, the detail would go to the right and leave the name no width.
+    .name, .detail, .note {
+        grid-column: 1;
+    }
+
+    .name {
+        font-size: 1.0625rem;
+        line-height: 1.4;
+        font-weight: 600;
+        color: var(--source-color, var(--foreground-color-primary));
+        overflow-wrap: anywhere;
+    }
+
+    .detail {
+        .room-under-the-last-line();
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        color: var(--source-color-secondary, @quiet);
+        overflow-wrap: anywhere;
+    }
+
+    .note {
+        font-size: 0.933rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--warning-color);
+    }
+
+    .side, .external {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+    }
+
+    .side {
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: var(--source-color-secondary, @quiet);
+    }
+
+    .external {
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--source-color-secondary, @quiet);
+    }
+}

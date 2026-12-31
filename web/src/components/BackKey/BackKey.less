@@ -1,0 +1,27 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.back-key {
+    .key-size();
+    .raised-key();
+
+    position: absolute;
+    inset-block-start: 2.133rem;
+    inset-inline-start: 2.667rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    block-size: 4.267rem;
+    padding-inline: 1.2rem 1.067rem;
+    font-size: 1.2rem;
+    z-index: 1;
+
+    .icon {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: currentColor;
+        transform: scaleX(var(--reading-direction));
+    }
+}

@@ -1,0 +1,42 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.next {
+    .raised-plate(0);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 1.867rem;
+    inset-inline-end: var(--player-gutter);
+    bottom: var(--moment-bottom);
+    max-width: 85%;
+    padding-block: 1.733rem 2.133rem;
+    padding-inline: 1.867rem 2rem;
+    border-radius: 1.6rem;
+    .cassette { flex: none; width: 11.733rem; }
+    text { font: 800 21px NoirTechnical, monospace; fill: var(--foreground-color-primary); }
+    small { color: var(--text-dim); font-size: 1.133rem; }
+    h3 { .cut-at-the-side(); font: 500 2.4rem/1.1 NoirClassic, NoirArabic, sans-serif; white-space: nowrap; max-width: 28rem; }
+    .info, .actions { overflow: visible; }
+    .actions {
+        margin-block-start: 1.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        & > div { display: flex; align-items: center; gap: 0.6rem; }
+        svg { width: 1.333rem; height: 1.333rem; }
+    }
+    .dismiss, .play { display: flex; align-items: center; justify-content: center; }
+    .dismiss { .raised-key(); .key-size(); }
+    .play { .main-key(); .key-size(); font-size: 1.267rem; }
+    .remaining {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 0.4rem;
+        background: var(--line);
+        div { height: 100%; background: var(--signal); transform-origin: left; }
+        :global(html[dir='rtl']) & div { transform-origin: right; }
+    }
+}

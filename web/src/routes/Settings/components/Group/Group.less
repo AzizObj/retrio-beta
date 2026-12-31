@@ -1,0 +1,69 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.group {
+    .raised-plate(5px);
+
+    inline-size: 100%;
+    padding: 1.333rem 1.333rem 1.467rem;
+    border-radius: 1.733rem;
+    overflow: visible;
+    container: unit / inline-size;
+
+    .heading {
+        overflow: visible;
+        display: flex;
+        align-items: center;
+        gap: 1.067rem;
+        margin-block-end: 1.067rem;
+        padding-inline: 0.4rem;
+
+        .title {
+            .whole-letters();
+            flex: none;
+            max-inline-size: 80%;
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.38;
+            color: var(--foreground-color-primary);
+        }
+
+        // The same slots as on the television of Home.
+        .grille {
+            flex: 1;
+            block-size: 0.933rem;
+            background: repeating-linear-gradient(90deg, var(--ground-deep) 0 3px, transparent 3px 9px);
+            mask-image: linear-gradient(calc(90deg * var(--reading-direction)), transparent, #000 40%);
+            opacity: 0.6;
+        }
+    }
+
+    .description {
+        .whole-letters();
+        margin-block: -0.667rem 1.067rem;
+        padding-inline: 0.4rem;
+        max-inline-size: 48rem;
+        font-size: 1.067rem;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--text-dim);
+    }
+
+    .card {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.8rem;
+        overflow: visible;
+
+        &.padded { display: block; }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .group { padding: 1rem; }
+}

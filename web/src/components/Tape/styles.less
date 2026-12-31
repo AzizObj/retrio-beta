@@ -1,0 +1,66 @@
+// Copyright (C) 2026 The Noir Authors
+
+.tape {
+    position: relative;
+    overflow: visible;
+    height: 1.067rem;
+    border-radius: 3px;
+    pointer-events: none;
+
+    &::before, .buffered, .played {
+        position: absolute;
+        inset: 0.333rem 0;
+        border-radius: inherit;
+        transform-origin: left;
+    }
+
+    &::before {
+        content: '';
+        background: color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
+    }
+
+    .buffered { background: color-mix(in srgb, var(--foreground-color-primary) 28%, transparent); }
+
+    .played {
+        inset-block: 0;
+        background: linear-gradient(var(--signal) 25%, var(--slot) 25% 37.5%,
+            color-mix(in srgb, var(--signal) 72%, var(--foreground-color-primary)) 37.5% 62.5%, var(--slot) 62.5% 75%,
+            color-mix(in srgb, var(--signal) 38%, var(--foreground-color-primary)) 75%);
+    }
+}
+
+.gap {
+    position: absolute;
+    inset-block: -1px;
+    width: 0.4rem;
+    transform: translateX(-50%);
+    background: var(--ground-deep);
+}
+
+// As long as the tape, so it moves without a new layout.
+.place {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+
+    &.glides { transition: transform 90ms ease-out; }
+}
+
+.handle {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+}
+
+.cassette {
+    display: block;
+    width: var(--cassette-width, 4rem);
+    height: auto;
+    border-radius: 0.533rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: scale(var(--cassette-scale, 1));
+    outline: var(--cassette-outline, none);
+    outline-offset: 4px;
+}

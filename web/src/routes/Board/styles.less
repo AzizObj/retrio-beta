@@ -1,0 +1,118 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaRow/styles.less';
+@import (reference) '~stremio/components/MetaItem/variables.less';
+
+:import('~stremio/components/MetaRow/styles.less') {
+    meta-item: meta-item;
+}
+
+.board-container {
+    inline-size: 100%;
+    block-size: 100%;
+
+    .board-content-container {
+        --home-inset: 3.733rem;
+        --home-poster-gap: 1.333rem;
+        --hero-min: 25rem;
+        // What a card keeps free under its poster, see components/MetaRow.
+        .label-room(@label-room, @shadow-room);
+        // The name of a row, the room for a tab and for a label, and a little air.
+        --row-air: calc(4.533rem + var(--label-room));
+        // What the floating menu takes from the end of the page.
+        --home-end: calc(var(--floating-nav-clearance, 0rem) * 0.9);
+        // The size of the settings. In a low window all three get smaller together, so the first row fits under the top.
+        --home-poster-width: ~"calc(max(10.9rem, min(@{large-poster}, (var(--dynamic-viewport-height) - var(--hero-min) - var(--home-end) - var(--row-air)) / var(--poster-shape-ratio))) * var(--poster-share))";
+        --home-row-height: calc(var(--home-poster-width) * var(--poster-shape-ratio) + var(--home-end) + var(--row-air));
+    }
+
+    .board-body {
+        display: flex;
+        flex-direction: column;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .board-content {
+        position: relative;
+        isolation: isolate;
+        flex: 1;
+        min-block-size: 0;
+        padding-block-end: var(--floating-nav-clearance, 0rem);
+        padding-inline-start: var(--rail-room, 0rem);
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    // The first row starts under the key in the corner.
+    .without-spotlight {
+        padding-block-start: 4rem;
+    }
+
+    .nothing {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: min(40rem, 80%);
+        padding-inline: var(--page-inset, 1.714rem) var(--page-end, 1.714rem);
+    }
+
+    // The room for the labels already stands between two rows.
+    .board-row {
+        margin-block-end: 0.4rem;
+    }
+
+    .live-row {
+        margin-block-end: 1.733rem;
+        margin-inline: var(--home-inset);
+    }
+
+    .board-warning-container {
+        flex: none;
+        z-index: 1;
+    }
+}
+
+.board-container .board-content {
+    .visible-items(~".live-row", ~".live-row");
+    .poster-sizes(~".live-row", ~".live-row");
+}
+
+@media (max-width: @medium) {
+    .board-container .board-content-container {
+        --hero-min: 26rem;
+    }
+}
+
+@media (max-height: 799px) {
+    .board-container .board-content-container {
+        --hero-min: 21rem;
+    }
+}
+
+@media (max-height: 659px) {
+    .board-container .board-content-container {
+        --hero-min: 17.333rem;
+    }
+}
+
+// The menu at the foot takes some of the height. These are the same windows as in Spotlight.less.
+@media (max-height: 899px) {
+    :global(html[data-ui-layout="dock"]) .board-container .board-content-container {
+        --hero-min: 21rem;
+    }
+}
+
+@media (max-width: @small) {
+    .board-container .board-content-container {
+        --home-inset: 2.4rem;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .board-container .board-content-container {
+        --home-inset: 1rem;
+    }
+}

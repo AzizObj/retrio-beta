@@ -1,0 +1,78 @@
+// Copyright (C) 2026 The Noir Authors
+
+@track-size: 0.35rem;
+@thumb-size: 1.067rem;
+@thumb-height: 1.867rem;
+
+.position-slider {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    direction: ltr;
+    overflow: visible;
+
+    .input {
+        flex: 1;
+        min-width: 0;
+        height: 2.4rem;
+        margin: 0;
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+
+        &::-webkit-slider-runnable-track {
+            height: @track-size;
+            border-radius: @track-size;
+            background: linear-gradient(to right,
+                var(--signal) var(--position),
+                var(--surface-background-color) var(--position)
+            );
+        }
+
+        &::-moz-range-track {
+            height: @track-size;
+            border-radius: @track-size;
+            background-color: var(--surface-background-color);
+        }
+
+        &::-moz-range-progress {
+            height: @track-size;
+            border-radius: @track-size;
+            background-color: var(--foreground-color-primary);
+        }
+
+        // The cap of a fader, with a line where its place is read.
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: @thumb-size;
+            height: @thumb-height;
+            margin-top: ((@track-size - @thumb-height) / 2);
+            border-radius: 0.333rem;
+            background: linear-gradient(90deg, transparent calc(50% - 1px), var(--slot) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(180deg, var(--foreground-color-primary), var(--cream-bottom));
+            box-shadow: 0 2px 0 var(--cream-lip), 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        &::-moz-range-thumb {
+            width: @thumb-size;
+            height: @thumb-size;
+            border: none;
+            border-radius: 100%;
+            background-color: var(--foreground-color-primary);
+        }
+
+        &:focus-visible {
+            outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+            outline-offset: calc(-1 * var(--focus-outline-size));
+            border-radius: 0.75rem;
+        }
+    }
+
+    .value {
+        flex: none;
+        width: 3rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--foreground-color-primary);
+    }
+}

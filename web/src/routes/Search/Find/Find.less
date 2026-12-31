@@ -1,0 +1,340 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaItem/wall.less';
+
+.find {
+    .wall-page();
+
+    // The names stand under the posters here whatever the setting is.
+    --names-in-sight: 1;
+    --field: 51.733rem;
+}
+
+.window { .wall-window(); }
+
+.side {
+    .wall-side();
+
+    align-items: stretch;
+    padding-block-start: 3.2rem;
+
+    .with-moment & { align-items: center; }
+}
+
+.with-window .side { .wall-side-beside-window(); }
+
+.field {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    block-size: 5.067rem;
+    margin-inline: var(--page-inset) var(--page-end);
+    padding-inline: 1.733rem 0.8rem;
+    border-radius: 1.467rem;
+    background: var(--slot);
+    box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), inset 0 0 0 1px var(--slot-edge);
+    overflow: visible;
+    cursor: text;
+
+    .with-window & { margin-inline-start: 0; }
+
+    .with-moment & {
+        inline-size: min(var(--field), 100% - var(--page-inset) - var(--page-end));
+        margin-inline: 0;
+    }
+
+    &:focus-within {
+        box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 40%, transparent);
+    }
+
+    > .icon {
+        flex: none;
+        inline-size: 1.867rem;
+        block-size: 1.867rem;
+        color: var(--foreground-color-primary);
+    }
+
+    .input {
+        flex: 1;
+        min-inline-size: 0;
+        block-size: 100%;
+        // The letters of this face stand high in their line.
+        padding: 0.4rem 0 0;
+        border: none;
+        outline: none;
+        background: none;
+        font: 500 2.4rem/1.4 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+        caret-color: var(--signal);
+
+        &::placeholder {
+            color: var(--text-faint);
+        }
+    }
+
+    .clear {
+        .raised-key();
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 3.467rem;
+        block-size: 3.467rem;
+        border-radius: 1.067rem;
+
+        .icon {
+            inline-size: 1.467rem;
+            block-size: 1.467rem;
+            color: currentColor;
+        }
+    }
+}
+
+// One line. What does not fit goes to a second one that is not shown.
+.suggestions {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+    block-size: 2rem;
+    margin-block-start: 1.067rem;
+    padding-inline: calc(var(--page-inset) + 1.733rem) var(--page-end);
+
+    .with-window & { padding-inline-start: 1.733rem; }
+
+    .with-moment & {
+        inline-size: min(var(--field), 100% - var(--page-inset) - var(--page-end));
+        padding-inline: 1.733rem;
+    }
+
+    .suggestion {
+        .cut-at-the-side();
+        .focus-ring(-2px);
+
+        flex: none;
+        max-inline-size: 100%;
+        block-size: 2rem;
+        padding-inline: 0.133rem;
+        border-radius: 0.4rem;
+        font-size: 1.133rem;
+        font-weight: 500;
+        line-height: 2rem;
+        white-space: nowrap;
+        color: var(--text-dim);
+
+        &:hover {
+            color: var(--foreground-color-primary);
+        }
+    }
+}
+
+// The last searches.
+.list {
+    flex: 1;
+    min-block-size: 0;
+    padding-block: 1.067rem max(6rem, var(--floating-nav-clearance, 0rem));
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    // Room for the line around the first one, without moving it.
+    .with-window & {
+        margin-inline-start: -0.8rem;
+        padding-inline-start: 0.8rem;
+    }
+}
+
+.posters {
+    .wall-posters();
+
+    transition: opacity @press;
+
+    &.old { opacity: 0.5; }
+}
+
+// One quiet line over what the others found.
+.without-films {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.267rem 1.333rem;
+    margin-block-start: 1.067rem;
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow: visible;
+
+    // It begins where the posters do.
+    .with-window & { padding-inline-start: 0; }
+
+    .label {
+        .whole-letters();
+        min-inline-size: 0;
+        font-size: 1.267rem;
+        font-weight: 600;
+        color: var(--foreground-color-primary);
+    }
+
+    .key {
+        .focus-ring();
+
+        flex: none;
+        border-radius: 0.4rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.6;
+        color: var(--foreground-color-primary);
+        box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--foreground-color-primary) 40%, transparent);
+
+        &:hover {
+            box-shadow: inset 0 -2px 0 var(--foreground-color-primary);
+        }
+    }
+}
+
+.with-window .posters { .wall-posters-beside-window(); }
+
+.find:not(.with-window) .posters { .wall-posters-alone(); }
+
+.block { .wall-block(); }
+
+.heading {
+    .whole-letters();
+    grid-column: 1 / -1;
+    margin-block-start: 0.533rem;
+    font-size: 1.467rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--foreground-color-primary);
+}
+
+.searches {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.667rem;
+    overflow: visible;
+}
+
+.last-search {
+    .focus-ring(3px);
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.067rem;
+    // In a low window the lines come closer, so that all of them stand over the dock.
+    block-size: ~"clamp(2.8rem, calc((100vh - 17.5rem - var(--floating-nav-clearance, 0rem)) / var(--lines) - 0.667rem), 4.267rem)";
+    padding-inline: 1.867rem;
+    border-radius: 0.8rem;
+    background-color: var(--background-color-secondary);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: color-mix(in srgb, var(--foreground-color-primary) 76%, transparent);
+
+    &:hover, &:focus-visible {
+        color: var(--foreground-color-primary);
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: var(--text-faint);
+    }
+
+    .label {
+        .cut-at-the-side();
+        flex: 1;
+        min-inline-size: 0;
+        padding-block: 0.1em;
+        font: 500 1.6rem/1.2 'NoirClassic', 'NoirArabic', serif;
+        color: inherit;
+        white-space: nowrap;
+        text-align: -webkit-match-parent;
+    }
+}
+
+.clear-searches {
+    .quiet-key();
+
+    align-self: flex-end;
+    padding: 0.667rem 0.533rem;
+    border-radius: 0.667rem;
+    font-size: 1.067rem;
+    font-weight: 600;
+}
+
+.hints {
+    display: flex;
+    flex-direction: column;
+    gap: 1.067rem;
+    overflow: visible;
+
+    .hints-title {
+        padding-block: 0.2em;
+        margin-block: -0.2em calc(0.933rem - 0.2em);
+        font: 500 4rem/1 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+    }
+
+    .hint {
+        display: flex;
+        align-items: center;
+        gap: 1.067rem;
+        font-size: 1.267rem;
+        font-weight: 500;
+        color: var(--text-dim);
+
+        .icon {
+            flex: none;
+            inline-size: 1.467rem;
+            block-size: 1.467rem;
+            color: currentColor;
+        }
+    }
+}
+
+.nothing {
+    align-self: stretch;
+    flex: 1;
+    min-block-size: 0;
+    padding-block: min(5.867rem, 7vh) var(--floating-nav-clearance, 0rem);
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow-y: auto;
+}
+
+.close-words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.067rem 2.267rem;
+    margin-block-start: 1.467rem;
+    overflow: visible;
+
+    .close-word {
+        .focus-ring();
+
+        padding-block-end: 0.467rem;
+        font: 500 1.867rem/1.2 'NoirClassic', 'NoirArabic', serif;
+        color: var(--foreground-color-primary);
+        box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--foreground-color-primary) 40%, transparent);
+
+        &:hover {
+            box-shadow: inset 0 -2px 0 var(--foreground-color-primary);
+        }
+    }
+}
+
+@media (max-height: 759px) {
+    .side {
+        padding-block-start: 1.6rem;
+    }
+
+    .field {
+        block-size: 4.571rem;
+    }
+}

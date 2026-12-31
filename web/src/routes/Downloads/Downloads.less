@@ -1,0 +1,153 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.downloads {
+    --page-inset: 3.733rem;
+    --page-end: 4.8rem;
+
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.head {
+    .page-head();
+}
+
+.page-title {
+    .page-title();
+}
+
+.search {
+    flex: 0 1 16.667rem;
+    min-inline-size: 9rem;
+}
+
+.nothing {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    padding-block: min(5.333rem, 5vh) var(--floating-nav-clearance, 0rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.no-match {
+    padding: 4rem var(--page-inset);
+    font-size: 1.333rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+.body {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    padding-block: 2.133rem max(2.667rem, var(--floating-nav-clearance, 0rem));
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.stage {
+    container-type: inline-size;
+    position: relative;
+    flex: none;
+    overflow: visible;
+}
+
+.also {
+    position: absolute;
+    inset-block-start: 2rem;
+    inset-inline-end: 2.533rem;
+    // Two covers, and a part of the third when there are more.
+    max-inline-size: 27.867rem;
+    overflow: visible;
+}
+
+.also-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--foreground-color-primary);
+}
+
+.row {
+    display: flex;
+    gap: 1.467rem;
+    margin-inline: -0.533rem;
+    padding: 1.067rem 0.533rem 0.533rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.ready-title {
+    flex: none;
+    margin-block-start: 1.867rem;
+    font: 500 2rem/1.2 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}
+
+.shelf {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 2.133rem 1.733rem;
+    margin-block-start: 1.333rem;
+    overflow: visible;
+
+    &.large {
+        grid-template-columns: repeat(auto-fill, minmax(15.6rem, 1fr));
+        gap: 2.667rem;
+        margin-block-start: 0.8rem;
+    }
+}
+
+// The film keeps the panel for itself, and the others stand under it. The panel asks the same in Recording.less.
+@container (max-width: 104rem) {
+    .also {
+        position: static;
+        max-inline-size: 100%;
+        margin-block-start: 1.867rem;
+    }
+
+    .also-title {
+        font: 500 2rem/1.2 'NoirClassic', 'NoirArabic', serif;
+    }
+}
+
+@media (max-width: @xsmall) {
+    .shelf, .shelf.large {
+        grid-template-columns: repeat(auto-fill, minmax(10.4rem, 1fr));
+        gap: 1.867rem 1.467rem;
+    }
+}
+
+@media (max-width: @xxsmall) {
+    .downloads {
+        --page-inset: 1.333rem;
+        --page-end: 1.333rem;
+    }
+
+    .head {
+        flex-wrap: wrap;
+        margin-block-start: 1.333rem;
+    }
+
+    .page-title {
+        flex-basis: 100%;
+    }
+
+    .search {
+        flex-grow: 1;
+    }
+}

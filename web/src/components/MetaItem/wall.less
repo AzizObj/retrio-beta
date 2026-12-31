@@ -1,0 +1,107 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/MetaRow/styles.less';
+@import (reference) './variables.less';
+
+// A page with a wall of posters, and beside it the picture of the one that is rested on. Discover and Search are such pages,
+// and all their measures are here, so a poster is as large in one as in the other.
+.wall-page() {
+    --page-inset: 3.733rem;
+    --page-end: 4.8rem;
+    // The same between two posters in every direction.
+    --poster-gap: @tab-room;
+    // Beside the picture the posters are as wide as on the home page, and as many stand in a row as come closest to
+    // starting here. The picture takes the rest, so a change of the poster size changes the posters by just as much.
+    --wall-start: 58.933rem;
+    --poster-width: calc(@large-poster * var(--poster-share));
+    --wall: ~"calc(round(nearest, 100% - var(--wall-start) - var(--page-end) + var(--poster-gap), var(--poster-width) + var(--poster-gap)) - var(--poster-gap))";
+    --melt: 5.067rem;
+
+    position: relative;
+    display: flex;
+    inline-size: 100%;
+    block-size: 100%;
+
+    @media (max-width: @medium) {
+        --page-end: 2.857rem;
+        --wall-start: 41%;
+        --melt: 3rem;
+    }
+
+    @media (max-width: @xsmall) {
+        --page-inset: 1.714rem;
+    }
+}
+
+// The picture goes a little under the posters and melts there.
+.wall-window() {
+    --window-words: ~"min(42.667rem, 100% - var(--melt) - 5.6rem)";
+
+    inline-size: calc(100% - var(--wall) - var(--page-end) + var(--melt));
+}
+
+.wall-side() {
+    container: poster-wall / inline-size;
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+.wall-side-beside-window() {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: calc(var(--wall) + var(--page-end));
+}
+
+// The room at its start is for the outline of the chosen poster. What goes up under the head of the page fades there, and
+// the first row stands under that when nothing was scrolled.
+.wall-posters() {
+    @fade: 1.333rem;
+
+    --columns: 4;
+    .label-room(@label-room-without-reel);
+
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    // The cards bring the room between two rows themselves.
+    gap: 0 var(--poster-gap);
+    margin-inline-start: -0.6rem;
+    padding-block: @fade calc(3.2rem + var(--floating-nav-clearance, 0rem));
+    padding-inline: 0.6rem var(--page-end);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    scroll-padding-block: calc(@fade + @tab-room) calc(1.6rem + var(--label-room) + var(--floating-nav-clearance, 0rem));
+    mask-image: linear-gradient(180deg, transparent, #000 @fade);
+
+    @media @desktop {
+        --columns: calc(3 + var(--more-posters));
+    }
+}
+
+.wall-posters-beside-window() {
+    grid-template-columns: ~"repeat(auto-fill, minmax(calc(var(--poster-width) - 1px), 1fr))";
+}
+
+.wall-posters-alone() {
+    margin-inline-start: 0;
+    padding-inline-start: var(--page-inset);
+
+    .poster-wall(8.533rem, @tab-room);
+}
+
+// Where a poster will be.
+.wall-block() {
+    aspect-ratio: ~"1 / var(--poster-shape-ratio)";
+    margin-block: @tab-room var(--label-room);
+    border-radius: 0.533rem;
+    background-color: var(--background-color-secondary);
+    box-shadow: inset 0 0 0 1px var(--line);
+}

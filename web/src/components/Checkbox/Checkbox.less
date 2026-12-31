@@ -1,0 +1,85 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    overflow: visible;
+
+    .label {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 0.5rem 0;
+        cursor: pointer;
+
+        // The text and the link are one sentence, so its language decides which of them comes first.
+        .text {
+            unicode-bidi: isolate;
+        }
+
+        span {
+            font-size: 0.9rem;
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+
+        .link {
+            font-size: 0.9rem;
+            color: var(--foreground-color-primary);
+            text-decoration: underline;
+            margin-inline-start: 0.5rem;
+        }
+    }
+
+    .checkbox-container {
+        position: relative;
+        width: 1.733rem;
+        height: 1.733rem;
+        border-radius: 0.533rem;
+        background-color: var(--slot);
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 0 0 1.5px var(--slot-edge);
+        padding: 0.2rem;
+        display: flex;
+        flex: none;
+        margin-inline: 0.3rem 1rem;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        outline: none;
+        outline-width: var(--focus-outline-size);
+        outline-color: var(--foreground-color-primary);
+        outline-offset: 2px;
+
+        input[type='checkbox'] {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+            cursor: pointer;
+        }
+
+        .checkbox-icon {
+            width: 100%;   
+            height: 100%;
+            color: inherit;
+        }
+
+        &.disabled {
+            cursor: not-allowed;
+        }
+
+        &.error {
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 0 0 2px var(--warning-color);
+        }
+
+        &.checked {
+            .cream-face();
+        }
+
+        &:hover, &:focus-visible {
+            outline-style: solid;
+        }
+    }
+}

@@ -1,0 +1,163 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.control-bar-container {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0 var(--player-gutter) calc(2.4rem + var(--safe-area-inset-bottom));
+    color: var(--foreground-color-primary);
+    overflow: visible;
+    font-variant-numeric: tabular-nums;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    // As near to the line as the ring around the play key lets it be.
+    margin-block-start: 0.667rem;
+    overflow: visible;
+}
+
+.heading {
+    overflow: visible;
+    padding-inline-end: 1rem;
+    h1, p { .cut-at-the-side(); white-space: nowrap; text-align: -webkit-match-parent; }
+    h1 { font: 500 2.667rem/1.1 NoirClassic, NoirArabic, sans-serif; }
+    // The number is always whole. A name in another language than the app is cut at its own end, not at its beginning.
+    p {
+        display: flex;
+        margin-block-start: 0.4rem;
+        font-size: 1.2rem;
+        opacity: 0.84;
+        span { flex: none; overflow: visible; }
+        span:last-child { flex: 0 1 auto; .cut-at-the-side(); }
+        span:not(:last-child)::after { content: '\00a0·\00a0'; }
+    }
+}
+
+.transport, .tools, .volume, .key {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+}
+
+.key {
+    .flat-key();
+    flex: none;
+    justify-content: center;
+    width: 3.333rem;
+    height: 3.333rem;
+    .icon { width: 1.8rem; height: 1.8rem; }
+    &.in-use { color: var(--foreground-color-primary); }
+    &[aria-expanded='true'] {
+        color: var(--foreground-color-primary);
+        background: var(--line);
+        box-shadow: inset 0 1px 0 var(--key-light), inset 0 0 0 1px var(--line);
+        border-radius: 0.867rem;
+    }
+}
+
+.transport {
+    justify-content: center;
+    gap: 0.933rem;
+    .key {
+        width: 4.267rem;
+        height: 4.267rem;
+        color: var(--foreground-color-primary);
+        .icon { width: 2rem; height: 2rem; }
+        &:global(.disabled) { opacity: 0.34; }
+    }
+    .jump .icon { width: 2.933rem; height: 2.933rem; }
+    .seconds { position: absolute; padding-block-start: 4px; font: 800 1.067rem NoirTechnical, monospace; }
+    .play {
+        margin-inline: 0.533rem;
+        width: 5.2rem;
+        height: 5.2rem;
+        background: var(--signal);
+        color: var(--signal-text);
+        .icon { width: 2.533rem; height: 2.533rem; }
+        &:hover { background: var(--signal-hover); }
+    }
+}
+
+.buffering::before {
+    content: '';
+    position: absolute;
+    inset: -0.533rem;
+    border: 3px solid var(--foreground-color-primary);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: turn 1s linear infinite;
+}
+
+@keyframes turn { to { transform: rotate(360deg); } }
+
+.tools {
+    justify-self: end;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-inline-end: -0.733rem;
+}
+
+.volume { margin-inline-end: 1.2rem; }
+
+@media (max-width: 1600px) {
+    .tools { gap: 0; }
+    .transport { gap: 0.2rem; }
+    .volume { margin-inline-end: 0.4rem; }
+}
+
+@media (max-width: 1300px) {
+    .heading h1 { font-size: 2.286rem; }
+    .tools .key { width: 3rem; height: 3rem; }
+    .transport .key { width: 3.6rem; height: 3.6rem; }
+    .transport .play { width: 4.5rem; height: 4.5rem; }
+}
+
+// Keep an unusually long custom order on the bar. The line opens over the bar on small windows.
+.tools:has(> :nth-child(10)) { gap: 0; }
+@media (max-width: 1840px) {
+    .tools:has(> :nth-child(10)) .key { width: 3rem; }
+}
+@media (max-width: 1540px) {
+    .tools:has(> :nth-child(8)) .key { width: 2.6rem; height: 2.6rem; }
+}
+@media (max-width: 1300px) {
+    .tools:has(> :nth-child(9)) .key { width: 2.2rem; height: 2.4rem; }
+}
+
+.mini {
+    padding: 0 1rem 0.667rem;
+    .row { display: flex; justify-content: space-between; margin-block-start: 0; }
+    .tools, .transport { gap: 0; margin: 0; }
+    .volume, .transport .key, .tools .key { margin: 0; width: 2.3rem; height: 2.3rem; }
+    .volume-slider { display: none; }
+}
+
+.volume-on-hover() {
+    .volume-slider {
+        position: absolute;
+        bottom: 100%;
+        inset-inline-start: -2.5rem;
+        background: var(--slot);
+        padding-inline: 1rem;
+        box-sizing: content-box;
+        border-radius: 1rem;
+    }
+    .volume:not(:hover, :focus-within) .volume-slider { opacity: 0; pointer-events: none; }
+}
+
+@media (max-width: 1650px) {
+    .tools:has(> :nth-child(9)) { .volume-on-hover(); }
+}
+@media (max-width: 1300px) {
+    .tools { .volume-on-hover(); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .buffering::before { animation: none; }
+}

@@ -1,0 +1,79 @@
+// Copyright (C) 2017-2025 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 1.067rem;
+    flex: 0 0 auto;
+    position: relative;
+
+    .content {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .icon {
+            flex: none;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.25rem;
+            object-fit: contain;
+        }
+
+        .title {
+            .cut-at-the-side();
+            height: 1.5rem;
+            line-height: 1.5rem;
+            font-size: 1rem;
+            color: var(--foreground-color-primary);
+            white-space: nowrap;
+        }
+    }
+
+    .action {
+        position: absolute;
+        display: flex;
+        inset-inline-end: 1.5rem;
+        top: 50%; 
+        gap: 0.5rem;
+        padding: 0.5rem 0.25rem;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        transition: 0.3s all ease-in-out;
+        border-radius: var(--border-radius);
+        transform: translateY(-50%);
+        width: 3rem;
+
+        .icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            transition: 0.3s all ease-in-out;
+            color: var(--foreground-color-primary);
+            opacity: 0;
+        }
+
+        &:hover, &:focus {
+            background-color: var(--surface-background-color);
+
+            .icon {
+                color: var(--danger-color);
+            }
+        }
+    }
+
+    &:hover {
+        background-color: var(--surface-background-color);
+
+        .action {
+            .icon {
+                opacity: 1;
+            }
+        }
+    }
+}

@@ -1,0 +1,100 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '../variables.less';
+
+@soft: cubic-bezier(0.3, 0.7, 0.2, 1);
+
+.source-line {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    max-width: 100%;
+    // One row, the words and then the link: two rows did not fit over the episodes in a short window.
+    // It keeps its height while it is empty, so the buttons never move when the sources arrive.
+    min-height: 1.75rem;
+    margin-top: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--foreground-color-primary);
+
+    .words, .others {
+        animation: source-line-arrive 0.3s @soft both;
+    }
+
+    // A long name of a file ends in dots, so the line never grows past one.
+    .words {
+        .cut-at-the-side();
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--foreground-color-primary) 72%, transparent);
+    }
+
+    // Plain words, like a link: they sit on the edge of the line above them.
+    .others {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 1.75rem;
+        white-space: nowrap;
+        font-weight: 600;
+        opacity: 0.86;
+        transition: opacity 0.2s ease;
+
+        &:hover, &:focus-visible, &[aria-expanded="true"] {
+            opacity: 1;
+        }
+
+        .label {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .arrow {
+            flex: none;
+            width: 1rem;
+            height: 1rem;
+            transition: transform 0.22s @soft;
+        }
+
+        // The arrow leans to where the list comes from, and turns to where it goes back to.
+        &:dir(ltr):not([aria-expanded="true"]):hover .arrow {
+            transform: translateX(0.1875rem);
+        }
+
+        &[aria-expanded="true"] .arrow, &:dir(rtl) .arrow {
+            transform: rotate(180deg);
+        }
+
+        &:dir(rtl):not([aria-expanded="true"]):hover .arrow {
+            transform: rotate(180deg) translateX(0.1875rem);
+        }
+
+        &:dir(rtl)[aria-expanded="true"] .arrow {
+            transform: none;
+        }
+    }
+}
+
+@keyframes source-line-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(0.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .source-line {
+        .words, .others {
+            animation: none;
+        }
+
+        .others .arrow {
+            transition: none;
+        }
+    }
+}

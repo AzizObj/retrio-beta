@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Retrio">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" type="image/x-icon" href="<%= htmlWebpackPlugin.options.faviconsPath %>/favicon.ico">
+    <link rel="apple-touch-icon" href="<%= htmlWebpackPlugin.options.imagesPath %>/icon_196x196.png">
+    <link rel="manifest" href="manifest.json" />
+    <title>Retrio</title>
+    <style>
+        /* The stamp, still, on black: the same picture the window shows before the page is there, so nothing moves when one takes the place of the other. */
+        /* It leaves by coming a little closer as it fades. Only opacity and transform move, so it stays smooth while the app loads. */
+        #boot { --size: 499px; --leave: 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: #000; transition: opacity var(--leave); }
+        #boot img { width: var(--size); max-width: 70vw; max-height: 70vh; pointer-events: none; transition: transform var(--leave); }
+        #boot.done { opacity: 0; pointer-events: none; }
+        #boot.done img { transform: scale(1.06); }
+        @media (prefers-reduced-motion: reduce) { #boot img { transition: none; } }
+    </style>
+    <%= htmlWebpackPlugin.tags.headTags %>
+</head>
+
+<body>
+    <div id="boot" aria-hidden="true">
+        <img src="<%= require('../assets/brand/stamp.svg?inline') %>" alt="">
+    </div>
+    <script>
+        (function () {
+            var boot = document.getElementById('boot');
+            var start = Date.now();
+            var remove = function () { if (boot) { boot.remove(); boot = null; } };
+            // Called by the app when it is on screen. It stays a moment, so it never just flashes.
+            window.finishBoot = function (now) {
+                setTimeout(function () {
+                    if (boot) boot.className = 'done';
+                    setTimeout(remove, 550);
+                }, now ? 0 : Math.max(0, 600 - (Date.now() - start)));
+            };
+            // Whatever happens, it never stays in front of the app.
+            setTimeout(function () { window.finishBoot(true); }, 12000);
+            try {
+                var shell = window.chrome && window.chrome.webview;
+                // The same pixels as the picture of the window before this page: its stamp is 480 wide, and the picture here has a margin around it.
+                if (shell) boot.style.setProperty('--size', 499 / devicePixelRatio + 'px');
+                // The window takes its own picture away once the stamp here is drawn, so there is never a frame without it.
+                var ready = function () {
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            shell.postMessage(JSON.stringify({ id: 0, type: 6, args: ['splash-ready'] }));
+                        });
+                    });
+                };
+                var stamp = boot.querySelector('img');
+                if (shell && stamp.decode) stamp.decode().then(ready, ready);
+                else if (shell) ready();
+            } catch (error) { console.error('Boot', error); }
+        })();
+    </script>
+    <div id="app"></div>
+    <%= htmlWebpackPlugin.tags.bodyTags %>
+</body>
+
+</html>

@@ -1,0 +1,34 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/routes/Player/cinema.less';
+
+.indicator-container {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 4rem;
+    user-select: none;
+
+    .indicator {
+        flex: none;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 0 2rem;
+        border-radius: 4rem;
+        text-align: center;
+        font-weight: bold;
+        color: var(--foreground-color-primary);
+        background-color: var(--modal-background-color);
+    }
+}
+
+.indicator-container .indicator {
+    .cinema-surface();
+    padding: 0 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}

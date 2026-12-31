@@ -1,0 +1,6 @@
+/app
+/keys
+/web/node_modules
+/web/build
+/shell/target
+/core/target

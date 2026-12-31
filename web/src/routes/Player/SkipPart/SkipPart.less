@@ -1,0 +1,37 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.skip-part {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.533rem;
+    inset-inline-end: var(--player-gutter);
+    bottom: var(--moment-bottom);
+    overflow: visible;
+    svg { width: 1.6rem; height: 1.6rem; }
+}
+.dismiss { .flat-key(); padding: 0.8rem; }
+.skip {
+    .raised-key();
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: visible;
+    gap: 0.8rem;
+    min-height: 4.267rem;
+    min-width: 12.067rem;
+    padding-inline: 1.467rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    border-radius: 1.333rem;
+    img {
+        position: absolute;
+        bottom: calc(100% - 0.6rem);
+        inset-inline-end: 2.733rem;
+        width: 7.867rem;
+        pointer-events: none;
+    }
+}

@@ -1,0 +1,93 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.update-banner {
+    min-height: 4.267rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    padding-inline: 1.6rem 4.4rem;
+    border-radius: 1.6rem;
+    box-shadow: 0 1.2rem 2.4rem rgba(0, 0, 0, 0.5);
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--signal-text);
+    background-color: var(--signal);
+
+    .button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        height: 2.5rem;
+        padding: 0 1rem;
+        border-radius: var(--border-radius);
+        color: var(--background-color-primary);
+        background-color: var(--foreground-color-primary);
+        transition: all 0.1s ease-out;
+
+        &:hover {
+            color: var(--signal-text);
+            background-color: transparent;
+            box-shadow: inset 0 0 0 0.15rem var(--signal-text);
+        }
+    }
+
+    .close {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0.2rem;
+        margin-block: auto;
+        height: 4rem;
+        width: 4rem;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+
+        .icon {
+            height: 2rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .update-banner {
+        position: relative;
+        min-height: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.875rem;
+        padding: 1rem;
+        border-radius: 1.25rem;
+        box-shadow: var(--outer-glow);
+
+        .label {
+            padding-inline-end: 2.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .button {
+            height: 2.75rem;
+            border-radius: 2.75rem;
+            font-weight: 600;
+        }
+
+        .close {
+            top: 0.5rem;
+            inset-inline-end: 0.5rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+
+            .icon {
+                height: 1.25rem;
+            }
+        }
+    }
+}

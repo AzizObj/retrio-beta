@@ -1,0 +1,33 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+// It is smaller than the room that every page leaves at its end ("--page-end"), so it never lies over their own keys.
+.fullscreen-key {
+    .quiet-key();
+
+    position: absolute;
+    z-index: 3;
+    inset-block-start: calc(var(--safe-area-inset-top) + 0.4rem);
+    inset-inline-end: 0.533rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.133rem;
+    block-size: 2.133rem;
+    border-radius: 0.667rem;
+    // It often stands on a picture, light or dark.
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+    filter: drop-shadow(0 1px 3px var(--drop-shadow-color));
+
+    .icon {
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: currentColor;
+    }
+}
+
+// From here down the pages have the layout of a phone, with keys of their own in this corner.
+@media (max-width: @xxsmall) {
+    .fullscreen-key { display: none; }
+}

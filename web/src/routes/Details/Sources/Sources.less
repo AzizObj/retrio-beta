@@ -1,0 +1,105 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '../variables.less';
+@import (reference) '~stremio/common/parts.less';
+
+.sources {
+    .menu-plate();
+
+    position: absolute;
+    inset-inline-end: var(--edge);
+    bottom: 0.8rem;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    width: @panel-width;
+    max-width: calc(100% - var(--gutter) - var(--edge));
+    // Up to the top of the window.
+    max-height: ~"min(38rem, calc(100% - 2.4rem))";
+    overflow: hidden;
+    animation: sources-arrive 0.32s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+
+    > * {
+        flex: none;
+    }
+
+    .addons {
+        margin-bottom: 0.5rem;
+        background-color: var(--surface-background-color);
+    }
+
+    .list {
+        flex: 0 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+
+        > * {
+            flex: none;
+        }
+    }
+
+    // Twice the name, because the row has a look of its own.
+    .source.source {
+        .menu-row();
+        display: grid;
+        min-height: 4.267rem;
+        padding-block: 0.533rem;
+    }
+
+    // The one behind the play key.
+    .source.source.playing {
+        .menu-row-chosen();
+    }
+
+    .loading {
+        margin: 0.5rem 0.5rem 0;
+    }
+
+    .more {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        height: 2.75rem;
+        border-radius: 0.8rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dim);
+
+        &:hover, &:focus-visible {
+            color: var(--foreground-color-primary);
+        }
+    }
+
+    .arrow {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+}
+
+// No room over the bar, so it lies over the page.
+@media only screen and (max-height: 820px) {
+    .sources {
+        bottom: calc(var(--deck-height) * -1);
+        max-height: ~"min(38rem, calc(100% + var(--deck-height) - 1.6rem))";
+    }
+}
+
+// It comes because somebody asked for it, so it comes softly from where it stays.
+@keyframes sources-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sources {
+        animation: none;
+    }
+}

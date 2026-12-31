@@ -1,0 +1,92 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    padding-block: min(8.267rem, 6vh) max(2rem, var(--floating-nav-clearance, 0rem));
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.art {
+    // A low window gets a smaller cassette, so the numbers stay in sight.
+    --part: min(1rem, 1.75vh);
+
+    position: relative;
+    flex: none;
+    inline-size: calc(60 * var(--part));
+    max-inline-size: 100%;
+    block-size: calc(21.667 * var(--part));
+    overflow: visible;
+
+    .tape {
+        position: absolute;
+        inset-block-start: calc(4.333 * var(--part));
+        inset-inline-start: calc(50% - 30 * var(--part));
+        inline-size: calc(60 * var(--part));
+        block-size: calc(17.333 * var(--part));
+    }
+
+    .picture {
+        position: absolute;
+        inset-block-start: calc(-1.5 * var(--part));
+        inset-inline-start: calc(50% - 9 * var(--part));
+        inline-size: calc(18 * var(--part));
+        block-size: calc(13.7 * var(--part));
+    }
+}
+
+.hello {
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    flex: none;
+    inline-size: 100%;
+    max-inline-size: 72rem;
+    margin-block-start: -0.6rem;
+    padding-inline: 2rem;
+    padding-block-start: 0.6rem; // For what stands on top of an Arabic letter.
+    font: 500 calc(4rem * var(--fit, 1))/1.35 'NoirClassic', 'NoirArabic', serif;
+    text-align: center;
+    color: var(--foreground-color-primary);
+}
+
+.text {
+    .whole-letters();
+    flex: none;
+    margin-block: 0.267rem min(3rem, 3.4vh);
+    padding-inline: 2rem;
+    font-size: 1.333rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+}
+
+.pin {
+    flex: none;
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    block-size: 4.267rem;
+    margin-block-start: 0.533rem;
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+
+@media (max-height: 760px) {
+    .pin {
+        --box: 5rem;
+    }
+}

@@ -1,0 +1,107 @@
+// Copyright (C) 2026 The Noir Authors
+
+// The color of real tape, the same in every theme.
+@tape: #4a2c1c;
+@tape-turn: #6b4129;
+
+.mix(@part) {
+    @mixed: color-mix(in srgb, var(--background-color-primary) @part, var(--foreground-color-primary));
+}
+
+.big-tape {
+    position: relative;
+    flex: none;
+    inline-size: calc(400 * var(--k));
+    block-size: calc(253.6 * var(--k));
+    border-radius: calc(11 * var(--k) + 4px);
+    background: linear-gradient(180deg, .mix(76%)[@mixed] 0%, .mix(90%)[@mixed] 9%, .mix(95%)[@mixed] 60%, .mix(99%)[@mixed] 100%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 46%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 10%, transparent), inset 0 -3px 0 rgba(0, 0, 0, 0.5), 0 12px 22px rgba(0, 0, 0, 0.55);
+    overflow: visible;
+}
+
+.drawing {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+}
+
+.paper-top {
+    stop-color: var(--foreground-color-primary);
+}
+
+.paper-middle {
+    stop-color: .mix(5%)[@mixed];
+}
+
+.paper-bottom {
+    stop-color: .mix(17%)[@mixed];
+}
+
+.paper-edge {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.5);
+}
+
+.foot {
+    fill: .mix(99%)[@mixed];
+}
+
+.foot-edge {
+    fill: none;
+    stroke: color-mix(in srgb, var(--foreground-color-primary) 26%, transparent);
+}
+
+.holes {
+    fill: var(--ground-deep);
+    stroke: color-mix(in srgb, var(--foreground-color-primary) 12%, transparent);
+}
+
+.deep {
+    fill: var(--ground-deep);
+}
+
+.screw {
+    fill: .mix(76%)[@mixed];
+}
+
+.cross {
+    stroke: var(--background-color-primary);
+    stroke-width: 1.1;
+}
+
+.window {
+    fill: var(--background-color-primary);
+    stroke: rgba(0, 0, 0, 0.6);
+}
+
+.behind {
+    fill: .mix(90%)[@mixed];
+}
+
+.reel {
+    fill: @tape;
+
+    .turn {
+        fill: none;
+        stroke: @tape-turn;
+    }
+}
+
+.shine {
+    stop-color: #fff;
+}
+
+.pane {
+    stroke: color-mix(in srgb, var(--foreground-color-primary) 22%, transparent);
+}
+
+.hub {
+    fill: .mix(3%)[@mixed];
+    stroke: .mix(38%)[@mixed];
+}
+
+.tooth {
+    fill: .mix(3%)[@mixed];
+}

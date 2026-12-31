@@ -1,0 +1,27 @@
+// Copyright (C) 2026 The Noir Authors
+
+.tape-line {
+    transform: scaleX(var(--reading-direction));
+    overflow: visible;
+    pointer-events: none;
+}
+
+.under, .band {
+    stroke-width: 14;
+}
+
+.under {
+    stroke: color-mix(in srgb, var(--signal-deep) 78%, var(--ground-deep));
+    transform: translateY(5px);
+}
+
+.band {
+    stroke: var(--signal);
+}
+
+.light {
+    stroke: color-mix(in srgb, var(--signal-top) 82%, var(--foreground-color-primary));
+    stroke-width: 3;
+    stroke-opacity: 0.5;
+    transform: translateY(-3px);
+}

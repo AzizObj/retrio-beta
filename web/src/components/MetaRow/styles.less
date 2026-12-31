@@ -1,0 +1,433 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/components/MetaItem/variables.less';
+
+.visible-items(@rows, @landscape-rows) {
+    .hide-from(@items, @landscape-items) {
+        @{rows} {
+            .meta-item, .meta-item-placeholder {
+                &:nth-child(n+@{items}) {
+                    display: none;
+                }
+            }
+        }
+
+        @{landscape-rows} {
+            .meta-item, .meta-item-placeholder {
+                &:nth-child(n+@{landscape-items}) {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    @media only screen and (max-width: @large) {
+        .hide-from(10, 9);
+    }
+
+    @media only screen and (max-width: @normal) {
+        .hide-from(9, 8);
+    }
+
+    @media only screen and (max-width: @medium) {
+        .hide-from(8, 7);
+    }
+
+    @media only screen and (max-width: @small) {
+        .hide-from(7, 6);
+    }
+
+    @media only screen and (max-width: @xsmall) {
+        .hide-from(6, 5);
+    }
+
+    @media only screen and (max-width: @xxsmall) {
+        .hide-from(5, 4);
+    }
+}
+
+// The three poster sizes, everywhere in the app. Each is about an eighth larger than the one before: as wide as this for
+// large ones, and the others have their share of it. The shares are in App/styles.less.
+@large-poster: 13.56rem;
+
+@shadow-room: 1.6rem;
+
+// A wall of posters over the whole page: as many large ones as fit beside each other, one more of the medium ones, and two
+// more of the small ones. So no size looks like another one, in no window. The wall's parent is the container "poster-wall".
+// @around is the room at both sides of the wall.
+.poster-wall(@around, @gap, @count: 4) when (@count =< 16) {
+    @least: (@count * (@large-poster + @gap) - @gap + @around);
+
+    @container poster-wall (min-width: @least) {
+        --columns: calc(@count + var(--more-posters));
+    }
+
+    .poster-wall(@around, @gap, (@count + 1));
+}
+
+// The same for a single row that has room for a fixed number of them.
+.poster-sizes(@rows, @landscape-rows) {
+    .show(@size, @items) {
+        @before: (@items + 1);
+
+        :global(html[data-ui-posters="@{size}"]) & {
+            @{rows} {
+                .meta-item, .meta-item-placeholder {
+                    &:nth-child(-n+@{items}) {
+                        display: block;
+                    }
+
+                    &:nth-child(n+@{before}) {
+                        display: none;
+                    }
+                }
+            }
+
+            @{landscape-rows} {
+                .meta-item, .meta-item-placeholder {
+                    &:nth-child(-n+@{items}) {
+                        display: block;
+                    }
+
+                    &:nth-child(n+@{items}) {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }
+
+    @media @desktop {
+        .show(small, 10);
+        .show(medium, 9);
+        .show(large, 8);
+    }
+
+    @media @desktop and (max-width: @large) {
+        .show(small, 9);
+        .show(medium, 8);
+        .show(large, 7);
+    }
+
+    @media @desktop and (max-width: @normal) {
+        .show(small, 8);
+        .show(medium, 7);
+        .show(large, 6);
+    }
+
+    @media @desktop and (max-width: @small) {
+        .show(small, 7);
+        .show(medium, 6);
+        .show(large, 5);
+    }
+
+    @media @desktop and (max-width: @xsmall) {
+        .show(small, 6);
+        .show(medium, 5);
+        .show(large, 4);
+    }
+}
+
+.meta-row-container {
+    overflow: visible;
+
+    .header-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 var(--poster-gap);
+        margin-bottom: 0.25rem;
+
+        .title-container {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: flex-start;
+            align-items: center;
+            flex: 1;
+
+            .title {
+                .room-under-the-last-line();
+                max-height: calc(2lh + 0.14em);
+                font-size: 1.6rem;
+                font-weight: 500;
+                color: var(--foreground-color-primary);
+            }
+        }
+
+        .see-all-container {
+            flex: none;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            max-width: 12rem;
+            height: 2.5rem;
+            padding-block: 0;
+            padding-inline: 1rem 0.5rem;
+            border-radius: 2.5rem;
+            opacity: 0.6;
+
+            &:hover, &:focus {
+                outline: none;
+                background-color: var(--surface-background-color);
+                opacity: 1;
+            }
+
+            .label {
+                .whole-letters();
+                flex: 0 1 auto;
+                max-height: 1lh;
+                font-weight: 500;
+                color: var(--foreground-color-primary);
+            }
+
+            .icon {
+                flex: none;
+                height: 1.5rem;
+                margin-inline-start: 0.5rem;
+                color: var(--foreground-color-primary);
+            }
+        }
+    }
+
+    .message-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 1.2rem;
+        padding: 0 0.5rem;
+        font-size: 1.1rem;
+        color: var(--foreground-color-primary);
+
+        .message {
+            opacity: 0.6;
+        }
+
+        .retry {
+            .whole-letters();
+
+            flex: none;
+            padding-inline: 0.2rem;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 0.3em;
+        }
+    }
+
+    .meta-items-container {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: var(--poster-gap);
+        padding-inline: var(--poster-gap);
+        overflow: visible;
+
+        .meta-item {
+            &.poster-shape-poster {
+                flex: calc(1 / var(--poster-shape-ratio));
+            }
+
+            &.poster-shape-square {
+                flex: 1;
+            }
+
+            &.poster-shape-landscape {
+                flex: calc(1 / var(--landscape-shape-ratio));
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .meta-row-container {
+        .header-container {
+            padding: 0 0.5rem;
+
+            .title-container {
+                .cut-at-the-side();
+                margin-inline-end: 0.5rem;
+                white-space: nowrap;
+            }
+        }
+
+        .meta-items-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            .meta-item {
+                scroll-snap-align: start;
+
+                &:not(:first-child) {
+                    margin-inline-start: 0;
+                }
+
+                &:empty {
+                    display: none;
+                }
+
+                &.poster-shape-poster, &.poster-shape-square {
+                    flex: 0 0 31%;
+                }
+
+                &.poster-shape-landscape {
+                    flex: 0 0 46%;
+                }
+            }
+        }
+    }
+}
+
+.meta-row-container .title {
+    margin: 0;
+}
+
+.track-container {
+    overflow: visible;
+}
+
+// A row cuts off what is under it, so the shadow of a poster keeps a little room when the names do not stand there.
+.meta-row-container {
+    .label-room(@label-room, @shadow-room);
+
+    &:not(.with-reels) { .label-room(@label-room-without-reel, @shadow-room); }
+}
+
+.meta-row-container.home-row {
+    .header-container {
+        min-block-size: 2.267rem;
+        margin-block-end: 0;
+        padding-inline: var(--home-inset);
+        gap: 0.8rem;
+
+        .title-container {
+            min-inline-size: 0;
+            margin: 0;
+            white-space: normal;
+
+            .title {
+                .whole-letters();
+                font-size: 1.6rem;
+                font-weight: 700;
+                line-height: 1.4;
+            }
+        }
+
+        .see-all-container {
+            .focus-ring(2px);
+
+            gap: 0.267rem;
+            block-size: auto;
+            max-inline-size: none;
+            padding: 0.2rem 0.4rem;
+            color: var(--foreground-color-primary);
+            opacity: 1;
+
+            &:focus-visible {
+                outline-style: solid;
+            }
+
+            .label {
+                max-block-size: none;
+                font-size: 1.067rem;
+                font-weight: 600;
+            }
+
+            .icon {
+                inline-size: 1.2rem;
+                block-size: 1.2rem;
+                margin: 0;
+                transform: scaleX(var(--reading-direction));
+            }
+        }
+    }
+
+    .track-container {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .meta-items-container {
+        gap: var(--home-poster-gap);
+        padding-inline: var(--home-inset);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-padding-inline: var(--home-inset);
+        scroll-snap-type: x proximity;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+
+        .meta-item {
+            flex: 0 0 var(--home-poster-width);
+            min-inline-size: 0;
+            margin: 0;
+            scroll-snap-align: start;
+
+            &.poster-shape-landscape {
+                flex-basis: calc(var(--home-poster-width) * 1.5);
+            }
+        }
+    }
+
+    .message-container {
+        margin-inline: var(--home-inset);
+    }
+
+    .scroll-key {
+        .raised-key(2px);
+
+        position: absolute;
+        // Over the cases.
+        z-index: 3;
+        inset-block-start: calc(@tab-room + var(--home-poster-width) * var(--poster-shape-ratio) / 2 - 1.6rem);
+        display: grid;
+        place-items: center;
+        inline-size: 3.2rem;
+        block-size: 3.2rem;
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity @press, transform @press;
+
+        svg {
+            inline-size: 1.4rem;
+            block-size: 1.4rem;
+            color: currentColor;
+            transform: scaleX(var(--reading-direction));
+        }
+
+        &.scroll-start {
+            inset-inline-start: 0.35rem;
+        }
+
+        &.scroll-end {
+            inset-inline-end: 0.35rem;
+        }
+
+        &:focus-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .track-container:hover .scroll-key:not([aria-disabled="true"]) {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meta-row-container.home-row .scroll-key {
+        transition: none;
+    }
+}

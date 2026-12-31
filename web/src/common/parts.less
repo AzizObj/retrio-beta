@@ -1,0 +1,271 @@
+// Copyright (C) 2026 The Noir Authors
+
+// The shared looks of the controls. What is pressed is a raised key with a lip under it. What is filled in, or chosen
+// from, is sunken. A cream face means switched on, and the one chosen of a group has the signal color.
+// The player and the title page have flat keys: they use .flat-key only.
+// The colors are in App/styles.less, so every theme gives its own.
+
+@press: 150ms ease-out;
+
+// Everything in the app cuts what comes out of it, and a line is only as high as Latin letters need. The dots under the last
+// Arabic letters hang twice as low, so a line of text is cut at its sides and never under it.
+.whole-letters() {
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+// The same for text that is cut after some lines: room for the letters of the last one, and not as far as the next one.
+.room-under-the-last-line() {
+    padding-block-end: 0.14em;
+}
+
+// One line that ends in dots when it is too long.
+.cut-at-the-side() {
+    .whole-letters();
+    text-overflow: ellipsis;
+}
+
+.focus-ring(@offset: 4px) {
+    outline-width: 2px;
+    outline-color: var(--foreground-color-primary);
+    outline-offset: @offset;
+    .ring-inside(@offset);
+}
+
+// A line inside of a key stays inside where it is thicker, or the edge of a list cuts it.
+.ring-inside(@offset) when (@offset < 0) {
+    outline-offset: min(@offset, calc(-1 * var(--focus-outline-size)));
+}
+
+.ring-inside(@offset) when (default()) {}
+
+.cream-face(@lip: 2px) {
+    color: var(--background-color-primary);
+    background: linear-gradient(180deg, var(--foreground-color-primary) 0%, var(--cream-bottom) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 @lip 0 var(--cream-lip);
+}
+
+.sunken() {
+    background: var(--slot);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 1px var(--slot-line);
+}
+
+// The press moves the key down onto its lip. Only the transform moves; the lip is a second shadow under the face.
+.raised-key(@lip: 4px) {
+    .focus-ring();
+
+    color: var(--foreground-color-primary);
+    background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--key-light), 0 @lip 0 var(--lip), 0 (@lip * 3) (@lip * 5) rgba(0, 0, 0, 0.42);
+    transition: transform @press;
+
+    &:hover {
+        background: linear-gradient(180deg, var(--key-top-hover) 0%, var(--key-bottom-hover) 100%);
+        box-shadow: inset 0 1px 0 var(--key-light-hover), 0 @lip 0 var(--lip), 0 (@lip * 3) (@lip * 5) rgba(0, 0, 0, 0.42);
+    }
+
+    &:active {
+        transform: translateY((@lip - 1px));
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 var(--lip), 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    &:global(.disabled) {
+        color: var(--text-faint);
+        opacity: 1;
+        background: var(--key-off);
+        box-shadow: inset 0 0 0 1px var(--line);
+    }
+}
+
+// The one key a page is about.
+.main-key(@lip: 4px) {
+    .raised-key(@lip);
+
+    color: var(--signal-text);
+    background: linear-gradient(180deg, var(--signal-top) 0%, var(--signal) 46%, var(--signal-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--signal-light), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 @lip 0 var(--signal-deep), 0 (@lip + 1px) 0 rgba(0, 0, 0, 0.5), 0 14px 26px rgba(0, 0, 0, 0.46);
+
+    &:hover {
+        background: linear-gradient(180deg, var(--signal-top-hover) 0%, var(--signal-hover) 46%, var(--signal) 100%);
+        box-shadow: inset 0 2px 0 var(--signal-light-hover), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 @lip 0 var(--signal-deep), 0 (@lip + 1px) 0 rgba(0, 0, 0, 0.5), 0 14px 26px rgba(0, 0, 0, 0.46);
+    }
+
+    &:active {
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), 0 1px 0 var(--signal-deep), 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+}
+
+// Words without a face, for the way out beside a key.
+.quiet-key() {
+    .focus-ring();
+
+    color: var(--text-dim);
+    background: none;
+    box-shadow: none;
+    transition: transform @press;
+
+    &:hover {
+        color: var(--foreground-color-primary);
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+// The bare icon of the player and of the title page.
+.flat-key() {
+    .focus-ring();
+
+    border-radius: 50%;
+    color: color-mix(in srgb, var(--foreground-color-primary) 80%, transparent);
+    background: none;
+    box-shadow: none;
+    transition: transform @press;
+
+    &:hover {
+        color: var(--foreground-color-primary);
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 8%, transparent);
+    }
+
+    &:active {
+        transform: scale(0.96);
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 14%, transparent);
+    }
+
+    &:global(.disabled) {
+        color: color-mix(in srgb, var(--foreground-color-primary) 34%, transparent);
+        opacity: 1;
+    }
+}
+
+.key-size() {
+    height: 3.467rem;
+    padding: 0 1.6rem;
+    border-radius: 1.067rem;
+    font-size: 1.133rem;
+    font-weight: 700;
+}
+
+.small-key-size() {
+    height: 2.667rem;
+    padding: 0 1.067rem;
+    border-radius: 0.867rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+// A line to write in.
+.field() {
+    .sunken();
+
+    height: 3.467rem;
+    padding: 0 1.067rem;
+    border-radius: 1rem;
+    font-size: 1.133rem;
+    font-weight: 500;
+    color: var(--foreground-color-primary);
+
+    &::placeholder {
+        color: var(--text-faint);
+    }
+
+    // Some of them are a label with the field in it.
+    &:focus-within {
+        box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 2px var(--foreground-color-primary);
+    }
+}
+
+// What was written is wrong. The words under it are amber too.
+.field-wrong() {
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.7), inset 0 0 0 2px var(--warning-color);
+}
+
+// A plate above the page: menus, dialogs.
+.raised-plate(@lip: 4px) {
+    background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--key-light), 0 @lip 0 var(--lip), 0 26px 50px rgba(0, 0, 0, 0.6);
+}
+
+.menu-plate() {
+    .raised-plate();
+
+    padding: 0.533rem;
+    border-radius: 1.2rem;
+}
+
+.menu-row() {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 3.067rem;
+    padding: 0 0.933rem;
+    border-radius: 0.8rem;
+    font-size: 1.067rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    outline-offset: calc(-1 * var(--focus-outline-size));
+
+    .label { .whole-letters(); }
+
+    &:hover, &:focus-visible {
+        color: var(--foreground-color-primary);
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 5%, transparent);
+    }
+}
+
+// The chosen row of a menu.
+.menu-row-chosen() {
+    padding-inline-start: 1.6rem;
+    font-weight: 700;
+    color: var(--foreground-color-primary);
+    background-color: color-mix(in srgb, var(--slot) 60%, var(--background-color-primary));
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px var(--hair);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0.667rem;
+        top: calc(50% - 10px);
+        width: 4px;
+        height: 20px;
+        border-radius: 4px;
+        background-color: var(--signal);
+    }
+}
+
+// The board that tapes stand on.
+.shelf-board() {
+    border-radius: 4px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) 76%, var(--foreground-color-primary)) 0%, color-mix(in srgb, var(--background-color-primary) 90%, var(--foreground-color-primary)) 22%, color-mix(in srgb, var(--background-color-primary) 96%, var(--foreground-color-primary)) 100%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 34%, transparent), 0 3px 0 var(--lip), 0 18px 26px rgba(0, 0, 0, 0.5);
+}
+
+// The line on top of a page. The page says where it starts and ends with "--page-inset" and "--page-end".
+.page-head() {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1.067rem;
+    min-block-size: 4rem;
+    margin-block-start: 3.733rem;
+    padding-inline: var(--page-inset) var(--page-end);
+    overflow: visible;
+    z-index: 2;
+}
+
+.page-title() {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+    font: 500 calc(4rem * var(--fit, 1))/1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}

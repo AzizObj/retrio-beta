@@ -1,0 +1,148 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@large-font: 'NoirClassic', 'NoirArabic', serif;
+
+.who {
+    --width: min(calc(168 * var(--u)), calc((840 * var(--u) - (var(--count) - 1) * 22 * var(--u)) / var(--count)));
+
+    position: absolute;
+    inset-block-end: calc(308 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(840 * var(--u));
+    display: flex;
+    align-items: flex-end;
+    gap: calc(22 * var(--u));
+    overflow: visible;
+}
+
+.person {
+    .focus-ring();
+
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(10 * var(--u));
+    inline-size: var(--width);
+    border-radius: 0.867rem;
+    cursor: pointer;
+    overflow: visible;
+
+    &[aria-disabled='true'] {
+        cursor: default;
+    }
+
+    .picture, .name {
+        opacity: 0.5;
+        transition: opacity 150ms ease-out;
+    }
+
+    .picture {
+        filter: grayscale(1);
+    }
+
+    &:hover, &:focus-visible {
+        .picture, .name {
+            opacity: 0.8;
+        }
+    }
+
+    &.coming {
+        .picture, .name {
+            opacity: 1;
+        }
+
+        .picture {
+            filter: none;
+        }
+    }
+}
+
+.cover {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+}
+
+.picture {
+    display: block;
+    inline-size: 100%;
+    block-size: calc(var(--width) * 0.68);
+}
+
+.mark {
+    .cream-face(2px);
+
+    position: absolute;
+    inset-block-end: calc(-4 * var(--u));
+    inset-inline-end: calc(4 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: max(calc(38 * var(--u)), 1.6rem);
+    block-size: max(calc(38 * var(--u)), 1.6rem);
+    border-radius: 50%;
+
+    &.closed {
+        color: var(--foreground-color-primary);
+        background: linear-gradient(180deg, var(--key-top) 0%, var(--key-bottom) 100%);
+        box-shadow: inset 0 1px 0 var(--key-light), 0 2px 0 var(--lip);
+    }
+
+    .icon {
+        inline-size: 54%;
+        block-size: 54%;
+        color: currentColor;
+    }
+}
+
+.name {
+    .cut-at-the-side();
+
+    max-inline-size: 100%;
+    font: 500 max(calc(32 * var(--u)), 1.267rem)/1.5 @large-font;
+    white-space: nowrap;
+    text-align: center;
+    color: var(--foreground-color-primary);
+}
+
+.pin {
+    --pin-box: max(calc(104 * var(--u)), 3.6rem);
+
+    position: absolute;
+    inset-block-end: calc(326 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+}
+
+@media (max-width: @xsmall) {
+    .who {
+        --width: 6.4rem;
+
+        position: static;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        inline-size: auto;
+        margin-block-start: 1.6rem;
+    }
+
+    .mark {
+        inline-size: 1.6rem;
+        block-size: 1.6rem;
+    }
+
+    .name {
+        font-size: 1.4rem;
+    }
+
+    .pin {
+        --pin-box: 5rem;
+
+        position: static;
+        inline-size: fit-content;
+        margin-block-start: 1.6rem;
+    }
+}

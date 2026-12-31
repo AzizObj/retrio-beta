@@ -1,0 +1,39 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.code {
+    flex: none;
+    width: 21rem;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 2.75rem;
+    border: var(--focus-outline-size) solid transparent;
+    background-color: var(--surface-background-color);
+    cursor: text;
+
+    &:focus-within {
+        border-color: var(--foreground-color-primary);
+    }
+
+    .input {
+        flex: 1;
+        min-width: 0;
+        font-size: 1rem;
+        color: var(--foreground-color-primary);
+
+        &::placeholder {
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .code {
+        flex-grow: 1;
+    }
+}

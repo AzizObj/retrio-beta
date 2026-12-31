@@ -1,0 +1,57 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.links {
+    overflow: visible;
+
+    .label {
+        .whole-letters();
+
+        margin-bottom: 0.667rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dim);
+    }
+
+    .keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.533rem;
+        overflow: visible;
+    }
+
+    .key {
+        .cut-at-the-side();
+        .raised-key(2px);
+
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 2.267rem;
+        max-width: 100%;
+        padding: 0 0.933rem;
+        border-radius: 0.667rem;
+        font-size: 0.933rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    // Nothing to press: the words alone, with a comma's worth of room between them.
+    .plain {
+        .cut-at-the-side();
+        flex: none;
+        max-width: 100%;
+        font-size: 1.067rem;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: nowrap;
+        color: var(--foreground-color-primary);
+
+        &:not(:last-child)::after {
+            content: '\00b7';
+            margin-inline-start: 0.533rem;
+            color: var(--text-dim);
+        }
+    }
+}

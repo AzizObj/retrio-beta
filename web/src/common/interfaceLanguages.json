@@ -1,0 +1,96 @@
+[
+    {
+        "name": "English",
+        "codes": [
+            "en-US",
+            "eng"
+        ]
+    },
+    {
+        "name": "العربية",
+        "codes": [
+            "ar-AR",
+            "ara"
+        ]
+    },
+    {
+        "name": "Deutsch",
+        "codes": [
+            "de-DE",
+            "deu"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Ελληνικά",
+        "codes": [
+            "el-GR",
+            "ell"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Español",
+        "codes": [
+            "es-ES",
+            "spa"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Français",
+        "codes": [
+            "fr-FR",
+            "fre"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Italiano",
+        "codes": [
+            "it-IT",
+            "ita"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Nederlands",
+        "codes": [
+            "nl-NL",
+            "nld"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Polski",
+        "codes": [
+            "pl-PL",
+            "pol"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Português (Brasil)",
+        "codes": [
+            "pt-BR",
+            "por"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Русский",
+        "codes": [
+            "ru-RU",
+            "rus"
+        ],
+        "hidden": true
+    },
+    {
+        "name": "Türkçe",
+        "codes": [
+            "tr-TR",
+            "tur"
+        ],
+        "hidden": true
+    }
+]

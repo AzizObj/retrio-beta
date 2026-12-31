@@ -1,0 +1,55 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.account-row {
+    .raised-key();
+
+    display: flex;
+    align-items: center;
+    gap: 1.067rem;
+    min-block-size: 4.8rem;
+    padding-block: 0.8rem;
+    padding-inline: 1.067rem;
+    border-radius: 1.467rem;
+
+    .avatar {
+        flex: none;
+        inline-size: 2.933rem;
+        block-size: 2.933rem;
+    }
+
+    .text {
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    .title {
+        .cut-at-the-side();
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.38;
+        white-space: nowrap;
+    }
+
+    // What a guest is asked here is longer in some languages.
+    .caption {
+        .room-under-the-last-line();
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: 0.933rem;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--text-dim);
+    }
+
+    .chevron {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: var(--text-dim);
+        transform: scaleX(var(--reading-direction));
+    }
+}

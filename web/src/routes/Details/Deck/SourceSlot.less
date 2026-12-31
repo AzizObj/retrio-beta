@@ -1,0 +1,147 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.slot {
+    .focus-ring();
+
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.8rem;
+    height: 4.267rem;
+    max-width: 22rem;
+    padding-inline: 1.067rem 0.8rem;
+    border-radius: 1.2rem;
+    color: var(--foreground-color-primary);
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 7%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform @press;
+
+    &:hover, &[aria-expanded="true"] {
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 11%, transparent);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+
+    &:global(.disabled) {
+        opacity: 1;
+        color: var(--text-dim);
+        cursor: default;
+
+        .arrow {
+            visibility: hidden;
+        }
+    }
+
+    .icon {
+        flex: none;
+        width: 1.6rem;
+        height: 1.6rem;
+        color: var(--text-dim);
+    }
+
+    .words {
+        .whole-letters();
+        flex: 1;
+    }
+
+    .name {
+        display: flex;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 0.4rem;
+        font-size: 1.067rem;
+        font-weight: 700;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: visible;
+    }
+
+    .quality {
+        font-family: 'NoirTechnical', 'NoirArabic', sans-serif;
+        font-size: 1.133rem;
+        font-weight: 600;
+    }
+
+    .release {
+        .cut-at-the-side();
+        min-width: 0;
+    }
+
+    .more {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        margin-top: 0.133rem;
+        font-size: 0.933rem;
+        font-weight: 500;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: visible;
+        color: var(--text-faint);
+    }
+
+    // It can be another episode, and that matters more than how many others there are.
+    .note {
+        font-weight: 600;
+        color: var(--warning-color);
+    }
+
+    .size {
+        font-family: 'NoirTechnical', 'NoirArabic', sans-serif;
+        font-size: 1rem;
+        direction: ltr;
+        unicode-bidi: isolate;
+
+        & + .others {
+            margin-inline-start: 0.6rem;
+            padding-inline-start: 0.6rem;
+            border-inline-start: 1px solid var(--line);
+            line-height: 0.8rem;
+            overflow: visible;
+        }
+    }
+
+    .others {
+        overflow: visible;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .arrow {
+        flex: none;
+        width: 1.333rem;
+        height: 1.333rem;
+        color: var(--text-dim);
+        transition: transform @press;
+    }
+
+    // The list comes up over the bar.
+    &[aria-expanded="true"] .arrow {
+        transform: rotate(180deg);
+    }
+}
+
+@media only screen and (max-width: @small) and (min-width: 1101px) {
+    .slot {
+        .more, .release {
+            display: none;
+        }
+
+        // Without a quality the name of the source is all there is.
+        .release:first-child {
+            display: block;
+            max-width: 9rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slot, .slot .arrow {
+        transition: none;
+    }
+}

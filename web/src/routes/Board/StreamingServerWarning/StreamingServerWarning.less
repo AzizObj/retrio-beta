@@ -1,0 +1,45 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.warning-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    padding: 0.55rem var(--home-inset, 1rem) 0.7rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--warning-color) 30%, transparent);
+    background-color: var(--ground-deep);
+
+    .warning-statement {
+        flex: 1 1 14rem;
+        font-size: 1rem;
+        color: var(--warning-color);
+        overflow-wrap: anywhere;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        // The mark of the keyboard goes around a key.
+        overflow: visible;
+
+        .action {
+            .raised-key(2px);
+            .small-key-size();
+
+            display: inline-flex;
+            align-items: center;
+            min-block-size: 2.667rem;
+            block-size: auto;
+            padding-block: 0.4rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .warning-container .action {
+        transition: none;
+    }
+}

@@ -1,0 +1,35 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.key {
+    .field();
+
+    // A width, not a basis: the row counts it before it decides whether the control goes under the name.
+    flex: 0 1 auto;
+    inline-size: 15rem;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    cursor: text;
+
+    .input {
+        flex: 1;
+        min-width: 0;
+        font-size: 1rem;
+        color: var(--foreground-color-primary);
+
+        &::placeholder {
+            color: var(--foreground-color-primary);
+            opacity: 0.6;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .key {
+        flex-grow: 1;
+    }
+}

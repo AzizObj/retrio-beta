@@ -1,0 +1,163 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    padding-block-start: 3.733rem;
+    overflow: visible;
+}
+
+.back {
+    .quiet-key();
+
+    position: absolute;
+    inset-block-start: 0.533rem;
+    inset-inline-start: -0.267rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    block-size: 2.4rem;
+    padding-inline: 0.267rem 0.8rem;
+    border-radius: 0.8rem;
+
+    .icon {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        transform: scaleX(var(--reading-direction));
+    }
+
+    .label {
+        .cut-at-the-side();
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
+.head {
+    flex: none;
+    // The search field stands at the end of this line.
+    padding-inline-end: 24rem;
+    min-block-size: 6.133rem;
+    padding-block-end: 0.8rem;
+    overflow: visible;
+}
+
+.title {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+    font: 500 calc(4rem * var(--fit, 1))/1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}
+
+.scope-line {
+    display: flex;
+    align-items: center;
+    gap: 0.533rem;
+    margin-block-start: 0.533rem;
+
+    .scope-avatar, .scope-icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: var(--text-dim);
+    }
+
+    .scope {
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--text-dim);
+    }
+}
+
+@keyframes page-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2.133rem;
+    min-block-size: 0;
+    // Room for the shadows and the focus rings, which the scrolling would cut.
+    margin-inline: -1.333rem;
+    padding: 1.067rem 1.333rem max(3.2rem, var(--floating-nav-clearance, 0rem));
+    scroll-padding-block: 2rem max(3.2rem, var(--floating-nav-clearance, 0rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    // What scrolls under the name of the page fades instead of being cut.
+    mask-image: linear-gradient(180deg, transparent 0, #000 1.067rem);
+    animation: page-in @press;
+
+    > * {
+        flex: none;
+    }
+}
+
+// The units stand in the rack one over the other, and two small ones stand side by side.
+.units {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 1.6rem;
+    overflow: visible;
+
+    > * {
+        flex: 1 1 100%;
+        min-inline-size: 0;
+    }
+
+    > :global([data-unit="small"]) { flex-basis: calc(50% - 0.8rem); }
+}
+
+@media (max-width: @small) {
+    .units > :global([data-unit="small"]) { flex-basis: 100%; }
+}
+
+@media (max-width: @medium) {
+    .title {
+        font-size: calc(2.933rem * var(--fit, 1));
+    }
+}
+
+@media (max-width: @xsmall) {
+    .page {
+        block-size: auto;
+        padding-block-start: 0;
+    }
+
+    .back {
+        position: relative;
+        inset: auto;
+        align-self: flex-start;
+        margin-block-end: 0.533rem;
+    }
+
+    .head {
+        padding: 0;
+        min-block-size: 4rem;
+    }
+
+    .body {
+        flex: none;
+        margin: 0;
+        padding: 0.8rem 0 0;
+        mask-image: none;
+        overflow: visible;
+    }
+}

@@ -1,0 +1,56 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+html.active-slider-within {
+    cursor: grabbing;
+    body { pointer-events: none; }
+    .slider-container:active { --cassette-scale: 1.08; }
+}
+
+.slider-container {
+    .focus-ring();
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    border-radius: 1rem;
+    cursor: pointer;
+    touch-action: none;
+
+    &:global(.disabled) { pointer-events: none; }
+    &:focus-visible {
+        outline-style: solid;
+        --cassette-outline: 2px solid var(--foreground-color-primary);
+        &:has(.tape img) { outline: none; }
+    }
+}
+
+.tape { width: 100%; }
+
+.track {
+    position: relative;
+    overflow: visible;
+    width: 100%;
+    height: var(--track-size, 0.4rem);
+    background: color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
+    border-radius: 1rem;
+}
+
+.fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--slider-fill, var(--foreground-color-primary));
+}
+
+.thumb {
+    .cream-face();
+
+    position: absolute;
+    top: 50%;
+    transform: translate(calc(-50% * var(--reading-direction)), -50%);
+    width: var(--thumb-width, 1.6rem);
+    height: var(--thumb-height, 1.467rem);
+    border-radius: 1rem;
+}

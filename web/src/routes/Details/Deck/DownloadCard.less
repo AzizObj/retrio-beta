@@ -1,0 +1,120 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.card {
+    .focus-ring();
+
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.8rem;
+    height: 4.267rem;
+    min-width: 9.6rem;
+    max-width: 16rem;
+    padding-inline: 1.067rem 1.2rem;
+    border-radius: 1.2rem;
+    overflow: hidden;
+    color: var(--foreground-color-primary);
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 7%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform @press;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 11%, transparent);
+    }
+
+    &:active {
+        transform: scale(0.985);
+    }
+
+    &:global(.disabled) {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    .icon {
+        flex: none;
+        width: 1.6rem;
+        height: 1.6rem;
+        color: var(--signal);
+    }
+
+    .words {
+        .whole-letters();
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        white-space: nowrap;
+        text-align: start;
+    }
+
+    .name {
+        .cut-at-the-side();
+        font-size: 1.067rem;
+        font-weight: 700;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .more {
+        .cut-at-the-side();
+        margin-top: 0.133rem;
+        font-size: 0.933rem;
+        font-weight: 500;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-faint);
+    }
+
+    // How much of it is here, along the foot of the card.
+    .line {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 0.2rem;
+        background-color: color-mix(in srgb, var(--foreground-color-primary) 12%, transparent);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: var(--signal);
+            transform: scaleX(var(--done));
+            transform-origin: left;
+            transition: transform 0.6s ease-out;
+        }
+    }
+
+    &.paused .line::after, &.failed .line::after, &.waiting .line::after {
+        background-color: var(--text-dim);
+    }
+
+    &.paused .icon, &.failed .icon, &.waiting .icon {
+        color: var(--text-dim);
+    }
+}
+
+:global(html[dir="rtl"]) .card .line::after {
+    transform-origin: right;
+}
+
+// The bar has less room here, so the card keeps its one word.
+@media only screen and (max-width: @small) and (min-width: 1101px) {
+    .card {
+        min-width: 0;
+
+        .more {
+            display: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card, .card .line::after {
+        transition: none;
+    }
+}

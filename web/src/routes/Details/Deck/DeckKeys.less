@@ -1,0 +1,31 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.keys {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    overflow: visible;
+}
+
+.key {
+    .flat-key();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.933rem;
+    height: 2.933rem;
+
+    &.on {
+        color: var(--foreground-color-primary);
+    }
+
+    .icon {
+        width: 1.333rem;
+        height: 1.333rem;
+    }
+}

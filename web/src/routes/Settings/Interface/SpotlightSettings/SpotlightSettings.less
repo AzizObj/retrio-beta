@@ -1,0 +1,33 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+
+@import (reference) '~stremio/routes/Board/Spotlight/variables.less';
+
+.off {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+// What Home suggests stands beside the keys that decide it.
+.spotlight {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    overflow: visible;
+
+    @container unit (max-width: 48rem) { grid-template: 15rem auto / minmax(0, 1fr); }
+}
+
+.keys {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-inline-size: 0;
+    overflow: visible;
+}
+
+.preview {
+    aspect-ratio: auto;
+    block-size: 100%;
+    transition: opacity 0.2s @ease;
+}

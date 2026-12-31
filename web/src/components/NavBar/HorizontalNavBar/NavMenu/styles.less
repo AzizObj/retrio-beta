@@ -1,0 +1,73 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.nav-menu-container {
+    inline-size: 19.2rem;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--small-viewport-height) - 2rem);
+    overflow-y: auto;
+
+    .person {
+        display: flex;
+        align-items: center;
+        gap: 1.067rem;
+        padding: 0.8rem 0.933rem 1.2rem;
+        overflow: visible;
+
+        .avatar {
+            flex: none;
+            inline-size: 3.733rem;
+            block-size: 3.733rem;
+            box-shadow: 0 0 0 2px var(--background-color-primary), 0 0 0 4px var(--signal);
+        }
+
+        .name {
+            flex: 1;
+            min-inline-size: 0;
+            padding-block: 0.15em;
+            font: 500 1.733rem/1.15 'NoirClassic', 'NoirArabic', serif;
+            overflow-wrap: anywhere;
+            text-align: -webkit-match-parent;
+            color: var(--foreground-color-primary);
+        }
+    }
+
+    .section {
+        padding-block: 0.4rem;
+        border-block-start: 1px solid var(--hair);
+
+        &:last-child {
+            padding-block-end: 0;
+        }
+    }
+
+    .row {
+        .menu-row();
+
+        padding-block: 0.4rem;
+        overflow-wrap: anywhere;
+
+        .icon {
+            flex: none;
+            inline-size: 1.4rem;
+            block-size: 1.4rem;
+            color: currentColor;
+        }
+
+        .label {
+            flex: 1;
+        }
+    }
+
+    .settings-option {
+        display: none;
+    }
+}
+
+@media (max-width: @minimum), (max-height: @minimum) {
+    .nav-menu-container .settings-option {
+        display: flex;
+    }
+}

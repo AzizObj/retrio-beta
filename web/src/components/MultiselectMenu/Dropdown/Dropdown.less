@@ -1,0 +1,45 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@parent-height: 12rem;
+@item-height: 3.2rem;
+
+.dropdown {
+    .menu-plate();
+
+    display: none;
+    position: absolute;
+    // As wide as its words. It grows away from the edge, because these menus stand at the end of a line.
+    width: max-content;
+    min-width: 100%;
+    max-width: 20rem;
+    top: calc(100% + 0.533rem);
+    inset-inline-end: 0;
+    z-index: 10;
+    --spatial-navigation-contain: contain;
+
+    &.open {
+        display: block;
+        max-height: ~"min(@{item-height} * 7, var(--dynamic-viewport-height) - 12rem)";
+        overflow: auto;
+    }
+
+    .back-button {
+        .menu-row();
+
+        .back-button-icon {
+            width: 1.5rem;
+        }
+    }
+}
+
+@media (orientation: landscape) and (max-width: @xsmall) {
+    .dropdown {
+        &.open {
+            max-height: calc(var(--dynamic-viewport-height) - var(--horizontal-nav-bar-size) - @parent-height);
+        }
+    }
+}

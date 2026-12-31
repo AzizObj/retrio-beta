@@ -1,0 +1,111 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+
+@import (reference) '~stremio/common/parts.less';
+
+.share-prompt-container {
+    .buttons-container {
+        display: flex;
+        flex-direction: row;
+
+        .button-container {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+
+            &:not(:last-child) {
+                margin-inline-end: 1rem;
+            }
+
+            .icon {
+                flex: none;
+                height: 1.5rem;
+                color: var(--foreground-color-primary);
+            }
+        }
+
+        .facebook-button, .x-button, .reddit-button {
+            border-radius: var(--border-radius);
+
+            &:focus {
+                outline-color: var(--foreground-color-primary);
+            }
+        }
+
+        .facebook-button {
+            background-color: var(--color-facebook);
+        }
+
+        .x-button {
+            background-color: var(--color-x);
+        }
+
+        .reddit-button {
+            background-color: var(--color-reddit);
+        }
+    }
+
+    .url-container {
+        display: flex;
+        flex-direction: row;
+        margin-top: 1rem;
+        border-radius: var(--border-radius);
+        background-color: var(--surface-background-color);
+
+        .url-text-input {
+            flex: 1;
+            align-self: stretch;
+            padding: 1rem;
+            font-size: 1.1rem;
+            text-align: center;
+            color: var(--foreground-color-primary);
+        }
+
+        .copy-button {
+            flex: none;
+            align-self: stretch;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 8rem;
+            padding: 1rem;
+            border-start-start-radius: 0;
+            border-start-end-radius: var(--border-radius);
+            border-end-end-radius: var(--border-radius);
+            border-end-start-radius: 0;
+            color: var(--signal-text);
+            background: linear-gradient(180deg, var(--signal-top) 0%, var(--signal) 46%, var(--signal-bottom) 100%);
+            .focus-ring(-4px);
+
+            &:hover {
+                background: linear-gradient(180deg, var(--signal-top-hover) 0%, var(--signal-hover) 46%, var(--signal) 100%);
+            }
+
+            &:focus {
+                outline-color: var(--signal-text);
+            }
+
+            .icon {
+                flex: none;
+                width: 1.2rem;
+                height: 1.2rem;
+                margin-inline-end: 0.5rem;
+                color: inherit;
+            }
+
+            .label {
+                .room-under-the-last-line();
+                flex-grow: 0;
+                flex-shrink: 1;
+                flex-basis: auto;
+                max-height: calc(2lh + 0.14em);
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: inherit;
+            }
+        }
+    }
+}

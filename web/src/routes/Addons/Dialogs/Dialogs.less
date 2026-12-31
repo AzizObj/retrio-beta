@@ -1,0 +1,55 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.content {
+    inline-size: min(32rem, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    overflow: visible;
+}
+
+.text {
+    .whole-letters();
+    font-size: 1.133rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+.link {
+    .field();
+
+    inline-size: 100%;
+}
+
+.which {
+    display: flex;
+    align-items: center;
+    gap: 1.333rem;
+}
+
+.logo {
+    inline-size: 4.267rem;
+    block-size: 4.267rem;
+}
+
+.words {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.name {
+    .cut-at-the-side();
+    padding-block: 0.15em;
+    font: 500 2.067rem/1.1 'NoirClassic', 'NoirArabic', serif;
+    white-space: nowrap;
+    color: var(--foreground-color-primary);
+}
+
+.version {
+    font-size: 1.033rem;
+    font-weight: 500;
+    color: var(--text-faint);
+}

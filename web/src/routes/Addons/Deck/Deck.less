@@ -1,0 +1,209 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+@import (reference) '~stremio/components/BigTape/label.less';
+
+@fade: 150ms ease-out;
+
+@keyframes come {
+    from { opacity: 0; }
+}
+
+@keyframes go {
+    to { opacity: 0; }
+}
+
+// The deck is 960 by 800 as it is drawn. Everything in it is a part of "--u", so it gets smaller as one thing, and the
+// letters stop where they could not be read.
+.place {
+    --under: max(min(5.333rem, 7vh), var(--floating-nav-clearance, 0rem));
+
+    flex: 0 1 min(64rem, calc((100vh - 10.667rem - var(--under)) * 1.2));
+    min-inline-size: 0;
+    margin-block-end: var(--under);
+    container-type: size;
+    overflow: visible;
+}
+
+.deck {
+    --u: min(100cqi / 960, 100cqb / 800);
+
+    position: relative;
+    inline-size: calc(960 * var(--u));
+    block-size: calc(800 * var(--u));
+    border-radius: calc(34 * var(--u));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) 89%, var(--foreground-color-primary)) 0%, color-mix(in srgb, var(--background-color-primary) 95%, var(--foreground-color-primary)) 30%, color-mix(in srgb, var(--background-color-primary) 98%, var(--foreground-color-primary)) 100%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 28%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 6%, transparent), 0 30px 60px rgba(0, 0, 0, 0.5);
+    overflow: visible;
+}
+
+.bay {
+    --k: calc(2.1 * var(--u));
+
+    position: absolute;
+    inset: calc(30 * var(--u)) calc(30 * var(--u)) calc(146 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(26 * var(--u));
+    background: radial-gradient(70% 80% at 50% 40%, color-mix(in srgb, var(--background-color-primary) 93%, var(--foreground-color-primary)) 0%, var(--ground-deep) 100%);
+    box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.95), 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 18%, transparent);
+}
+
+.label {
+    .tape-label();
+
+    animation: come @fade;
+
+    &.leaving {
+        animation: go @fade forwards;
+        pointer-events: none;
+    }
+}
+
+.stripes {
+    .tape-stripes(var(--tint));
+}
+
+.about {
+    position: absolute;
+    inset-inline: calc(30 * var(--u));
+    inset-block: 0 calc(62 * var(--k));
+    display: flex;
+    gap: calc(28 * var(--u));
+}
+
+.logo {
+    inline-size: calc(80 * var(--u));
+    block-size: calc(80 * var(--u));
+    margin-block-start: calc(29 * var(--u));
+}
+
+.words {
+    .whole-letters();
+    flex: 1;
+}
+
+.name {
+    .whole-letters();
+    --lines: 1;
+    --smallest-fit: 0.5;
+
+    margin-block-start: calc(12 * var(--u));
+    font: 500 calc(66 * var(--u) * var(--fit, 1))/1.24 'NoirClassic', 'NoirArabic', serif;
+}
+
+.description {
+    .room-under-the-last-line();
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-block-start: calc(5 * var(--u));
+    font-size: max(calc(22 * var(--u)), 1rem);
+    font-weight: 500;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--background-color-primary) 90%, var(--foreground-color-primary));
+}
+
+.facts {
+    .room-under-the-last-line();
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: calc(12 * var(--u) + 0.3rem);
+    margin-block-start: calc(14 * var(--u));
+    max-block-size: calc(1lh + 0.14em);
+    font-size: max(calc(17 * var(--u)), 0.867rem);
+    font-weight: 600;
+    line-height: 1.45;
+
+    .fact {
+        .whole-letters();
+        display: flex;
+        align-items: center;
+        gap: inherit;
+        font-size: inherit;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--background-color-primary) 68%, var(--foreground-color-primary));
+
+        &:not(:first-child)::before {
+            content: '';
+            flex: none;
+            inline-size: 0.333rem;
+            block-size: 0.333rem;
+            border-radius: 50%;
+            background: var(--tint);
+        }
+    }
+}
+
+// Amber, dark enough for the paper.
+.reason {
+    .cut-at-the-side();
+    margin-block-start: calc(8 * var(--u));
+    font-size: max(calc(17 * var(--u)), 0.867rem);
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--warning-color) 48%, var(--background-color-primary));
+}
+
+.keys {
+    position: absolute;
+    inset-inline: calc(30 * var(--u));
+    inset-block-end: calc(34 * var(--u));
+    display: flex;
+    gap: calc(12 * var(--u));
+    overflow: visible;
+}
+
+.key {
+    .raised-key();
+
+    flex: 1 1 0;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.667rem;
+    block-size: calc(80 * var(--u));
+    padding-inline: 0.8rem;
+    border-radius: calc(18 * var(--u));
+    font-size: max(calc(20 * var(--u)), 1rem);
+    font-weight: 700;
+
+    &.big {
+        flex-grow: 1.5;
+    }
+
+    &.main {
+        .main-key();
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+
+    .key-label {
+        .cut-at-the-side();
+        font-size: inherit;
+        white-space: nowrap;
+        color: inherit;
+    }
+}
+
+@media (max-width: @medium) {
+    .place {
+        flex-basis: min(48rem, calc((100vh - 10.667rem - var(--under)) * 1.2));
+    }
+}
+
+// The paper has room for one line there.
+@container (max-width: 40rem) {
+    .description {
+        -webkit-line-clamp: 1;
+    }
+}

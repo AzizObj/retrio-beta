@@ -1,0 +1,67 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/routes/Player/cinema.less';
+
+// Beside the key that goes back: the subtitles are below, the volume is in the middle, and the menus on the other side.
+.note {
+    .raised-plate(0);
+    position: absolute;
+    z-index: 3;
+    top: 1.867rem;
+    inset-inline-start: calc(var(--player-gutter) + 3.2rem);
+    display: flex;
+    align-items: center;
+    gap: 0.933rem;
+    min-height: 3.467rem;
+    max-width: min(44rem, 100% - 2 * var(--player-gutter) - 3.2rem);
+    padding-block: 0.533rem;
+    padding-inline: 1.2rem;
+    border-radius: 1.2rem;
+    color: var(--foreground-color-primary);
+    pointer-events: none;
+    // One that is over at once is not worth a look.
+    animation: appear 220ms ease-out 400ms backwards;
+
+    strong { .whole-letters(); display: block; font-size: 1.2rem; font-weight: 600; line-height: 1.6; }
+    small { .whole-letters(); display: block; font-size: 1.067rem; line-height: 1.5; opacity: 0.78; }
+    // As wide as "100%", so nothing moves while it counts.
+    bdi { flex: none; min-width: 3.2rem; font: 700 1.4rem NoirTechnical, monospace; direction: ltr; text-align: end; }
+    .wave { flex: none; width: 5.333rem; height: 1.467rem; }
+    .done { .cinema-check(); flex: none; }
+    .missed {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 1.733rem;
+        height: 1.733rem;
+        border: 0.133rem solid currentcolor;
+        border-radius: 50%;
+        color: var(--warning-color);
+        &::before { content: '!'; font: 700 1.133rem NoirTechnical, monospace; }
+    }
+    .action {
+        .raised-key(3px);
+        .whole-letters();
+        display: grid;
+        place-items: center;
+        flex: none;
+        min-height: 2.667rem;
+        margin-inline-start: 0.4rem;
+        padding-inline: 1.2rem;
+        border-radius: 0.933rem;
+        font-size: 1.133rem;
+        font-weight: 600;
+        pointer-events: auto;
+    }
+}
+@media (max-height: 720px) {
+    .note { top: 0.667rem; }
+}
+// There is no room beside the volume, and that one goes at once.
+@media (max-width: 1660px) {
+    .note:has(~ * :global([data-volume])) { visibility: hidden; }
+}
+@keyframes appear {
+    from { opacity: 0; transform: translateY(-0.4rem); }
+}

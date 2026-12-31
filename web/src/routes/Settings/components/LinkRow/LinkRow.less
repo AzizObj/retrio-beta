@@ -1,0 +1,47 @@
+// Copyright (C) 2017-2026 Smart code 203358507
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.link-row {
+    .raised-key(3px);
+
+    flex: 1 1 100%;
+    border-radius: 1.067rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.067rem;
+    min-block-size: 3.733rem;
+    padding-block: 0.533rem;
+    padding-inline: 1.6rem 1.467rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--foreground-color-primary);
+
+    .label {
+        .whole-letters();
+        font: inherit;
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.2rem;
+        block-size: 1.2rem;
+        color: var(--text-dim);
+
+        .svg, .onward {
+            inline-size: 100%;
+            block-size: 100%;
+        }
+
+        .onward { transform: scaleX(var(--reading-direction)); }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .link-row {
+        padding-inline: 1rem;
+    }
+}

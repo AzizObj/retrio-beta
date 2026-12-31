@@ -1,0 +1,54 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@large-font: 'NoirClassic', 'NoirArabic', serif;
+
+.numbers {
+    position: absolute;
+    inset-block-end: calc(322 * var(--u));
+    inset-inline-start: calc(800 * var(--u));
+    inline-size: calc(840 * var(--u));
+    display: flex;
+    gap: calc(56 * var(--u));
+    overflow: visible;
+}
+
+.number {
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    overflow: visible;
+
+    dt {
+        font-size: max(calc(19 * var(--u)), 1rem);
+        line-height: 1.5;
+        white-space: nowrap;
+        color: color-mix(in srgb, var(--foreground-color-primary) 70%, transparent);
+    }
+
+    dd {
+        font: 500 max(calc(76 * var(--u)), 2.933rem)/1.1 @large-font;
+        font-variant-numeric: lining-nums tabular-nums;
+        color: var(--foreground-color-primary);
+    }
+}
+
+@media (max-width: @xsmall) {
+    .numbers {
+        position: static;
+        flex-wrap: wrap;
+        gap: 0.8rem 2rem;
+        inline-size: auto;
+        margin-block-start: 1.6rem;
+
+        &::after {
+            content: '';
+            inline-size: 100%;
+            block-size: 0.8rem;
+            border-radius: 0.4rem;
+            background-color: var(--signal);
+            box-shadow: 0 0.333rem 0 var(--signal-deep);
+        }
+    }
+}

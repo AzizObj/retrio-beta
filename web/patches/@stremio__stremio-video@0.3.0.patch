@@ -1,0 +1,1712 @@
+diff --git a/src/ShellVideo/ShellVideo.js b/src/ShellVideo/ShellVideo.js
+index 32f54ac94c9a06000cc0ede9bd5ce68de31da3bf..7b88e92f70c0d76922f461abb60d0b0a87ea2e3c 100644
+--- a/src/ShellVideo/ShellVideo.js
++++ b/src/ShellVideo/ShellVideo.js
+@@ -2,9 +2,9 @@ var EventEmitter = require('eventemitter3');
+ var cloneDeep = require('lodash.clonedeep');
+ var deepFreeze = require('deep-freeze');
+ var ERROR = require('../error');
++var subtitlesScale = require('../subtitlesScale');
+ 
+ var SUBS_SCALE_FACTOR = 0.0066;
+-var EOF_END_TOLERANCE = 60000;
+ 
+ var stremioToMPVProps = {
+     'loaded': 'loaded',
+@@ -62,6 +62,8 @@ function ShellVideo(options) {
+     var waitForMPVVersion = new Promise(function (resolve) {
+         resolveMPVVersion = resolve;
+     });
++    // What the app asks for before the video opens. The video gets it then. Null while one is open.
++    var asked = {};
+     command('unload');
+ 
+     ipc.send('mpv-command', ['stop']);
+@@ -151,11 +153,8 @@ function ShellVideo(options) {
+ 
+         if (props.assSubtitlesStylingActive) {
+             ipc.send('mpv-set-prop', ['sub-scale', 1]);
+-            ipc.send('mpv-set-prop', ['sub-pos', 100]);
+-            return;
+-        }
+-        if (typeof props.subtitlesSize === 'number') {
+-            ipc.send('mpv-set-prop', ['sub-scale', props.subtitlesSize * SUBS_SCALE_FACTOR]);
++        } else if (typeof props.subtitlesSize === 'number') {
++            ipc.send('mpv-set-prop', ['sub-scale', subtitlesScale.toRealSize(props.subtitlesSize) * SUBS_SCALE_FACTOR]);
+         }
+         if (typeof props.subtitlesOffset === 'number') {
+             ipc.send('mpv-set-prop', ['sub-pos', 100 - props.subtitlesOffset]);
+@@ -206,7 +205,7 @@ function ShellVideo(options) {
+                 break;
+             }
+             case 'sub-scale': {
+-                props[args.name] = Math.round(args.data / SUBS_SCALE_FACTOR);
++                props[args.name] = Math.round(subtitlesScale.fromRealSize(args.data / SUBS_SCALE_FACTOR));
+                 if (!props.assSubtitlesStylingActive) {
+                     props.subtitlesSize = props[args.name];
+                 }
+@@ -214,9 +213,7 @@ function ShellVideo(options) {
+             }
+             case 'sub-pos': {
+                 props[args.name] = 100 - args.data;
+-                if (!props.assSubtitlesStylingActive) {
+-                    props.subtitlesOffset = props[args.name];
+-                }
++                props.subtitlesOffset = props[args.name];
+                 break;
+             }
+             case 'sub-delay': {
+@@ -233,12 +230,14 @@ function ShellVideo(options) {
+             case 'paused-for-cache':
+             case 'seeking':
+             {
++                props[args.name] = args.data;
+                 if (args.name === 'paused-for-cache') {
+-                    props[args.name] = args.data;
+                     updateLoaded();
+                 }
+-                if(props.buffering !== args.data) {
+-                    props.buffering = args.data;
++                // A jump can wait for the network too, and the end of one of them is not the end of the other.
++                var buffering = props['paused-for-cache'] === true || props['seeking'] === true;
++                if(props.buffering !== buffering) {
++                    props.buffering = buffering;
+                     onPropChanged('buffering');
+                 }
+                 break;
+@@ -303,6 +302,9 @@ function ShellVideo(options) {
+                             label: x.title || x.lang || '',
+                             origin: 'EMBEDDED',
+                             embedded: true,
++                            forced: x.forced === true,
++                            hearing: x['hearing-impaired'] === true,
++                            preferred: x.default === true,
+                             mode: x.id === props.sid ? 'showing' : 'disabled',
+                             ass: codec === 'ass' || codec === 'ssa',
+                             nativeExternal: x.external === true,
+@@ -333,7 +335,8 @@ function ShellVideo(options) {
+         // older shells report 'other' for every non-error reason, including eof
+         if (args.error) onError(args.error);
+         else if (!args.reason || args.reason === 'eof' || args.reason === 'other') {
+-            if (!isKnownEarlyEof()) onEnded();
++            // An early end is a source that broke, and the player has to know about it.
++            onEnded();
+         } else if (args.reason === 'stop' && videoReadyEventsSupported && props.loaded) {
+             onEnded();
+         }
+@@ -377,15 +380,6 @@ function ShellVideo(options) {
+     function onEnded() {
+         events.emit('ended');
+     }
+-    function isKnownEarlyEof() {
+-        var time = props['time-pos'];
+-        var duration = props.duration;
+-        return typeof time === 'number' &&
+-            isFinite(time) &&
+-            typeof duration === 'number' &&
+-            isFinite(duration) &&
+-            time + EOF_END_TOLERANCE < duration;
+-    }
+     function onPropChanged(propName) {
+         if (observedProps[propName]) {
+             events.emit('propChanged', propName, getProp(propName));
+@@ -412,13 +406,19 @@ function ShellVideo(options) {
+                 break;
+             }
+             case 'playbackSpeed': {
+-                if (stream !== null && propValue !== null && isFinite(propValue)) {
+-                    ipc.send('mpv-set-prop', ['speed', propValue]);
++                if (propValue !== null && isFinite(propValue)) {
++                    if (asked !== null) {
++                        asked.playbackSpeed = propValue;
++                    } else {
++                        ipc.send('mpv-set-prop', ['speed', propValue]);
++                    }
+                 }
+                 break;
+             }
+             case 'videoScale': {
+-                if (stream !== null) {
++                if (asked !== null) {
++                    asked.videoScale = propValue;
++                } else {
+                     switch (propValue) {
+                         case 'cover':
+                             ipc.send('mpv-set-prop', ['keepaspect', true]);
+@@ -483,7 +483,7 @@ function ShellVideo(options) {
+             }
+             case 'subtitlesSize': {
+                 props.subtitlesSize = propValue;
+-                ipc.send('mpv-set-prop', [stremioToMPVProps[propName], props.assSubtitlesStylingActive ? 1 : propValue * SUBS_SCALE_FACTOR]);
++                ipc.send('mpv-set-prop', [stremioToMPVProps[propName], props.assSubtitlesStylingActive ? 1 : subtitlesScale.toRealSize(propValue) * SUBS_SCALE_FACTOR]);
+                 break;
+             }
+             case 'subtitlesDelay': {
+@@ -492,7 +492,7 @@ function ShellVideo(options) {
+             }
+             case 'subtitlesOffset': {
+                 props.subtitlesOffset = propValue;
+-                ipc.send('mpv-set-prop', [stremioToMPVProps[propName], props.assSubtitlesStylingActive ? 100 : 100 - propValue]);
++                ipc.send('mpv-set-prop', [stremioToMPVProps[propName], 100 - propValue]);
+                 break;
+             }
+             case 'subtitlesTextColor':
+@@ -527,7 +527,9 @@ function ShellVideo(options) {
+         switch (commandName) {
+             case 'load': {
+                 var pendingMediaTitle = props.mediaTitle || null;
++                var askedEarlier = asked || {};
+                 command('unload');
++                asked = askedEarlier;
+                 if (commandArgs && commandArgs.stream && typeof commandArgs.stream.url === 'string') {
+                     var generation = loadGeneration;
+                     props.mediaTitle = pendingMediaTitle || (typeof commandArgs.mediaTitle === 'string' && commandArgs.mediaTitle.length > 0 ? commandArgs.mediaTitle : null);
+@@ -537,7 +539,8 @@ function ShellVideo(options) {
+                         onPropChanged('stream');
+ 
+                         assSubtitlesStylingEnabled = commandArgs.assSubtitlesStyling === true;
+-                        var subAssOverride = assSubtitlesStylingEnabled ? 'no' : 'strip';
++                        // 'yes' keeps the styling of the file, while 'no' would also ignore sub-pos.
++                        var subAssOverride = assSubtitlesStylingEnabled ? 'yes' : 'strip';
+                         ipc.send('mpv-set-prop', ['sub-ass-override', subAssOverride]);
+ 
+                         var gpuProcessing = !!commandArgs.gpuVideoProcessing &&
+@@ -580,8 +583,15 @@ function ShellVideo(options) {
+                             ipc.send('mpv-command', ['loadfile', stream.url]);
+                         }
+                         ipc.send('mpv-set-prop', ['sid', 'no']);
+-                        ipc.send('mpv-set-prop', ['pause', false]);
++                        ipc.send('mpv-set-prop', ['pause', commandArgs.autoplay === false]);
++                        // The player still has the speed of the video before.
++                        props.speed = asked.playbackSpeed || 1;
+                         ipc.send('mpv-set-prop', ['speed', props.speed]);
++                        var askedScale = asked.videoScale;
++                        asked = null;
++                        if (askedScale) {
++                            setProp('videoScale', askedScale);
++                        }
+                         if (props.aid) {
+                             if (typeof props.aid === 'string' && props.aid.startsWith('EMBEDDED_')) {
+                                 ipc.send('mpv-set-prop', ['aid', props.aid.slice('EMBEDDED_'.length)]);
+@@ -600,6 +610,7 @@ function ShellVideo(options) {
+                         onPropChanged('subtitlesTracks');
+                         onPropChanged('selectedSubtitlesTrackId');
+                         onPropChanged('assSubtitlesStylingActive');
++                        onPropChanged('playbackSpeed');
+                     });
+                 } else {
+                     onError(Object.assign({}, ERROR.UNSUPPORTED_STREAM, {
+@@ -628,8 +639,12 @@ function ShellVideo(options) {
+                     assSubtitlesStylingActive: false,
+                 };
+                 assSubtitlesStylingEnabled = false;
++                asked = {};
+                 avgDuration = 0;
+                 durationReady = false;
++                // mpv keeps the number of the subtitle for the next film, and says it when that opens. That looked like a
++                // subtitle of its own, which took the place of the one that was chosen for it.
++                ipc.send('mpv-set-prop', ['sid', 'no']);
+                 ipc.send('mpv-command', ['stop']);
+                 ipc.send('mpv-set-prop', ['force-media-title', '']);
+                 ipc.send('mpv-set-prop', ['keepaspect', true]);
+diff --git a/src/subtitlesScale.js b/src/subtitlesScale.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d258054c40af70c1528943fc70fe6e6b700e4a01
+--- /dev/null
++++ b/src/subtitlesScale.js
+@@ -0,0 +1,16 @@
++// Below 75% the real size shrinks slower than the number: 50% is drawn at 65%, as a true 50% is too small to read.
++var SOFT_LIMIT = 75;
++var SOFT_RATIO = 0.4;
++
++function toRealSize(size) {
++    return size < SOFT_LIMIT ? SOFT_LIMIT - (SOFT_LIMIT - size) * SOFT_RATIO : size;
++}
++
++function fromRealSize(size) {
++    return size < SOFT_LIMIT ? SOFT_LIMIT - (SOFT_LIMIT - size) / SOFT_RATIO : size;
++}
++
++module.exports = {
++    toRealSize: toRealSize,
++    fromRealSize: fromRealSize
++};
+diff --git a/src/withHTMLSubtitles/smoothText.js b/src/withHTMLSubtitles/smoothText.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b838ab07f9714a16c650492c6ada73a26f2c78c
+--- /dev/null
++++ b/src/withHTMLSubtitles/smoothText.js
+@@ -0,0 +1,384 @@
++// Windows can be told not to smooth the edges of letters, and a page cannot ask for anything else. Every pixel is then
++// drawn whole or not at all, so the thin strokes of a letter break off, most of all in Arabic. There, the page still
++// arranges the lines, but the letters are drawn on a canvas: much larger, and then brought down to their size.
++
++// How much larger. A power of two, so each step down is the exact middle of four pixels.
++var LARGER = 4;
++var MAX_CANVAS_SIDE = 16384;
++// Two long lines on a 4K screen fit in this, four times as large.
++var MAX_CANVAS_PIXELS = 24e6;
++// The shadow is drawn from a picture that stands this far outside of the canvas, so the picture itself is not seen.
++var OUTSIDE = 20000;
++
++// The letters that have a direction. An Arabic one also changes how the numbers after it are arranged.
++var HEBREW = '\\u05BE\\u05C0\\u05C3\\u05C6\\u05D0-\\u05F4\\u07C0-\\u07EA\\u07F4\\u07F5\\u07FA-\\u0815\\u0830-\\u0858\\u200F\\uFB1D\\uFB1F-\\uFB28\\uFB2A-\\uFB4F';
++var ARABIC = '\\u0608\\u060B\\u060D\\u061B-\\u064A\\u066D-\\u066F\\u0671-\\u06D5\\u06E5\\u06E6\\u06EE\\u06EF\\u06FA-\\u0710\\u0712-\\u072F\\u074D-\\u07A5\\u07B1\\u0860-\\u088E\\u08A0-\\u08C9\\uFB50-\\uFD3D\\uFD50-\\uFDFC\\uFE70-\\uFEFC';
++var OTHERS = 'A-Za-z\\u00AA\\u00B5\\u00BA\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02B8\\u0370-\\u0373\\u0376-\\u0589\\u0900-\\u1FFF\\u200E\\u2C00-\\u2DFF\\u3005-\\u3007\\u3021-\\u3029\\u3031-\\uD7FF\\uF900-\\uFB17\\uFF21-\\uFF3A\\uFF41-\\uFF5A\\uFF66-\\uFFDC';
++var LETTER = new RegExp('([' + ARABIC + '])|([' + HEBREW + '])|[' + OTHERS + ']', 'g');
++
++var JOINS_NEXT = /[\u0620\u0626\u0628\u062A-\u062E\u0633-\u0647\u0649\u064A\u0678-\u0687\u069A-\u06BF\u06C1\u06C2\u06CC\u06CE\u06D0\u06D1][\u064B-\u065F\u0670]*$/;
++var JOINS_BEFORE = /^[\u064B-\u065F\u0670]*[\u0620\u0622-\u064A\u0671-\u06D3]/;
++var JOINER = '\u200D';
++// The marks that stand on the letter before them.
++var MARK = /^[\u0300-\u036F\u0591-\u05BD\u05BF-\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06ED]/;
++// So many letters next to a piece say whether it holds their hands.
++var NEAR = 8;
++
++// Every letter as an invisible sign with the same direction.
++function getSigns(text) {
++    var signs = [];
++    text.replace(LETTER, function(letter, arabic, hebrew) {
++        signs.push(arabic !== undefined ? '\u061C' : hebrew !== undefined ? '\u200F' : '\u200E');
++        return letter;
++    });
++    return signs;
++}
++
++// The direction that the browser gives a line of its own: the one of its first letter.
++function getDirection(line) {
++    var sign = getSigns(line)[0];
++    return sign === undefined || sign === '\u200E' ? 'ltr' : 'rtl';
++}
++
++// A piece of a line looks the same alone as it does between the others: "25%" stands the other way round after an Arabic
++// word, and Arabic letters hold hands across the end of a slanted word.
++function withNeighbours(text, before, after) {
++    return (getSigns(before).pop() || '') +
++        (JOINS_NEXT.test(before) && JOINS_BEFORE.test(text) ? JOINER : '') +
++        text +
++        (JOINS_NEXT.test(text) && JOINS_BEFORE.test(after) ? JOINER : '') +
++        (getSigns(after)[0] || '');
++}
++
++// What stands around every place of the text in its own line: where the line starts, and the closest signs before the
++// place and from it on. Read once, because a long line can have hundreds of pieces.
++function getSurroundings(text) {
++    var signs = [];
++    text.replace(LETTER, function(letter, arabic, hebrew, at) {
++        signs[at] = getSigns(letter)[0];
++        return letter;
++    });
++    var starts = [0];
++    var before = [''];
++    var after = [];
++    for (var i = 0; i < text.length; i++) {
++        var isBreak = text[i] === '\n';
++        starts[i + 1] = isBreak ? i + 1 : starts[i];
++        before[i + 1] = isBreak ? '' : signs[i] || before[i];
++    }
++    after[text.length] = '';
++    for (var j = text.length - 1; j >= 0; j--) after[j] = text[j] === '\n' ? '' : signs[j] || after[j + 1];
++    return { starts: starts, before: before, after: after };
++}
++
++function parseShadows(css) {
++    var shadows = [];
++    var pattern = /(rgba?\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/g;
++    for (var found = pattern.exec(css); found !== null; found = pattern.exec(css)) {
++        shadows.push({ color: found[1], x: Number(found[2]), y: Number(found[3]), blur: Number(found[4]) });
++    }
++    return shadows;
++}
++
++// A colour as the page tells it, how much of it is seen, and how light it is, up to 255.
++function parseColor(css) {
++    var parts = (css.match(/[\d.]+/g) || []).map(Number);
++    return {
++        solid: 'rgb(' + parts.slice(0, 3).join(', ') + ')',
++        alpha: parts.length > 3 ? parts[3] : 1,
++        light: parts[0] * 0.3 + parts[1] * 0.59 + parts[2] * 0.11
++    };
++}
++
++function createCanvas(owner, width, height) {
++    var canvas = owner.createElement('canvas');
++    canvas.width = width;
++    canvas.height = height;
++    return canvas;
++}
++
++// Gives the memory of a canvas back now, and not some lines later.
++function release(canvas) {
++    canvas.width = 0;
++}
++
++var isJagged = null;
++
++// Draws a letter and looks for a pixel that is neither empty nor full. The answer stays the same until the app is opened again.
++function needsSmoothing(owner) {
++    if (isJagged === null) {
++        var context = createCanvas(owner, 48, 48).getContext('2d', { willReadFrequently: true });
++        if (context === null) return false;
++        context.font = '40px sans-serif';
++        context.fillText('S', 8, 40);
++        var pixels = context.getImageData(0, 0, 48, 48).data;
++        var full = 0;
++        var half = 0;
++        for (var i = 3; i < pixels.length; i += 4) {
++            if (pixels[i] === 255) full++;
++            else if (pixels[i] !== 0) half++;
++        }
++        isJagged = full > 0 && half === 0;
++    }
++    return isJagged;
++}
++
++// The pieces of the text as they stand on the screen: one for every line of every part that has a look of its own.
++// None when a letter and its mark are in two parts, because they can only be drawn together.
++function getPieces(element) {
++    var owner = element.ownerDocument;
++    var all = element.textContent;
++    var walker = owner.createTreeWalker(element, 4 /* text */);
++    var around = getSurroundings(all);
++    var isMixed = element.firstElementChild !== null || element.childNodes.length > 1;
++    var range = owner.createRange();
++    var pieces = [];
++    var place = 0;
++
++    function add(node, start, end) {
++        var text = node.data.slice(start, end);
++        var words = text.trim();
++        if (words.length === 0) return;
++        var first = start + text.indexOf(words);
++        range.setStart(node, first);
++        range.setEnd(node, first + words.length);
++        var rect = range.getBoundingClientRect();
++        if (rect.width === 0 || rect.height === 0) return;
++        var from = place + first;
++        var to = from + words.length;
++        var line = around.starts[from];
++        var before = around.before[from] + all.slice(Math.max(line, from - NEAR), from);
++        var after = all.slice(to, to + NEAR).split('\n')[0] + around.after[to];
++        pieces.push({
++            text: withNeighbours(words, before, after),
++            direction: getDirection(around.after[line]),
++            rect: rect,
++            parent: node.parentElement
++        });
++    }
++
++    while (walker.nextNode()) {
++        var node = walker.currentNode;
++        if (place > 0 && MARK.test(node.data)) return [];
++        var start = 0;
++        var last = null;
++        for (var i = 0; i < node.length; i++) {
++            range.setStart(node, i);
++            range.setEnd(node, i + 1);
++            var rect = range.getClientRects()[0];
++            if (node.data[i] === '\n' || rect === undefined || rect.height === 0) continue;
++            // In a line of two directions, a word with a look of its own can stand in the middle of the text around it.
++            if (last !== null && (Math.abs(rect.top - last.top) > rect.height / 2 || isMixed && !touches(last, rect))) {
++                add(node, start, i);
++                start = i;
++            }
++            last = rect;
++        }
++        add(node, start, node.length);
++        place += node.length;
++    }
++    return pieces;
++}
++
++// The two halves of a picture letter and the marks of a letter share its place.
++function touches(a, b) {
++    return Math.min(Math.abs(a.right - b.left), Math.abs(a.left - b.right), Math.abs(a.left - b.left)) < 1;
++}
++
++// The parts of the text that the page draws a line under.
++function getUnderlined(element) {
++    var view = element.ownerDocument.defaultView;
++    return Array.from(element.querySelectorAll('u')).filter(function(part) {
++        return view.getComputedStyle(part).textDecorationLine === 'underline';
++    });
++}
++
++// Draws the text of one subtitle over itself, and hides what the page drew. The canvas is null until the first time, and
++// again when the text has to stay as the page drew it.
++function cover(element, layer, canvas, shadowStyle) {
++    var owner = element.ownerDocument;
++    var view = owner.defaultView;
++    var pieces = getPieces(element);
++    if (view === null || layer.offsetWidth === 0) return canvas;
++    if (pieces.length === 0) return null;
++
++    var underlined = getUnderlined(element);
++    element.style.textShadow = shadowStyle;
++    var shadows = parseShadows(view.getComputedStyle(element).textShadow).filter(function(shadow) {
++        return parseColor(shadow.color).alpha > 0;
++    });
++    var origin = layer.getBoundingClientRect();
++    // How many pixels of the screen are in one pixel of the page, and in one of the layer.
++    var onScreen = view.devicePixelRatio;
++    var ofLayer = onScreen * origin.width / layer.offsetWidth;
++
++    var reach = shadows.reduce(function(most, shadow) {
++        return Math.max(most, Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) + shadow.blur * 1.5);
++    }, 0) * ofLayer;
++    var edges = pieces.reduce(function(all, piece) {
++        // Some letters and marks stand outside of the box of their line.
++        var room = piece.rect.height * onScreen / 2 + reach;
++        return {
++            left: Math.min(all.left, piece.rect.left * onScreen - room),
++            top: Math.min(all.top, piece.rect.top * onScreen - room),
++            right: Math.max(all.right, piece.rect.right * onScreen + room),
++            bottom: Math.max(all.bottom, piece.rect.bottom * onScreen + room)
++        };
++    }, { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
++    // Whole pixels, or the screen would blur the picture.
++    var left = Math.floor(edges.left);
++    var top = Math.floor(edges.top);
++    var width = Math.ceil(edges.right) - left;
++    var height = Math.ceil(edges.bottom) - top;
++
++    var larger = LARGER;
++    while (larger >= 1 && (Math.max(width, height) * larger > MAX_CANVAS_SIDE || width * height * larger * larger > MAX_CANVAS_PIXELS)) larger /= 2;
++    if (larger < 1) return null;
++    var letters = createCanvas(owner, width * larger, height * larger);
++    var context = letters.getContext('2d');
++    if (context === null) return canvas;
++    context.textAlign = 'center';
++    pieces.forEach(function(piece) {
++        var style = view.getComputedStyle(piece.parent);
++        var size = parseFloat(style.fontSize) * ofLayer * larger;
++        context.font = [style.fontStyle, style.fontWeight, size + 'px', style.fontFamily].join(' ');
++        context.direction = piece.direction;
++        context.wordSpacing = parseFloat(style.wordSpacing) * ofLayer * larger + 'px';
++        context.fillStyle = parseColor(style.color).solid;
++        var measured = context.measureText(piece.text);
++        var ascent = measured.fontBoundingBoxAscent;
++        var line = piece.rect.height * onScreen * larger;
++        var middle = ((piece.rect.left + piece.rect.right) / 2 * onScreen - left) * larger;
++        var baseline = (piece.rect.top * onScreen - top) * larger + line * ascent / (ascent + measured.fontBoundingBoxDescent);
++        // Without smooth letters the page also rounds their widths, and the pieces of a line have to meet.
++        var wide = piece.rect.width * onScreen * larger;
++        var stretch = measured.width > 0 ? Math.min(Math.max(wide / measured.width, 0.9), 1.1) : 1;
++        context.setTransform(stretch, 0, 0, 1, middle, baseline);
++        context.fillText(piece.text, 0, 0);
++        context.setTransform(1, 0, 0, 1, 0, 0);
++        var hasLine = underlined.some(function(part) {
++            return part.contains(piece.parent);
++        });
++        if (hasLine) context.fillRect(middle - wide / 2, baseline + size * 0.1, wide, size * 0.06);
++    });
++    while (larger > 1) {
++        larger /= 2;
++        var smaller = createCanvas(owner, width * larger, height * larger);
++        var next = smaller.getContext('2d');
++        if (next === null) return canvas;
++        next.drawImage(letters, 0, 0, smaller.width, smaller.height);
++        release(letters);
++        letters = smaller;
++    }
++
++    var shown = canvas || createCanvas(owner, width, height);
++    shown.width = width;
++    shown.height = height;
++    var screen = shown.getContext('2d');
++    if (screen === null) return canvas;
++    shadows.forEach(function(shadow) {
++        screen.shadowColor = shadow.color;
++        screen.shadowOffsetX = OUTSIDE + shadow.x * ofLayer;
++        screen.shadowOffsetY = shadow.y * ofLayer;
++        screen.shadowBlur = shadow.blur * ofLayer;
++        screen.drawImage(letters, -OUTSIDE, 0);
++    });
++    var color = parseColor(view.getComputedStyle(element).color);
++    if (shadows.length > 0 && color.light > parseColor(shadows[0].color).light) {
++        // Half white over black is far darker for the eye than half as light, and thin strokes would fade. Twice is right.
++        letters.getContext('2d').drawImage(letters, 0, 0);
++    }
++    screen.shadowColor = 'transparent';
++    screen.globalAlpha = color.alpha;
++    screen.drawImage(letters, 0, 0);
++    release(letters);
++
++    shown.style.position = 'absolute';
++    shown.style.zIndex = '1';
++    shown.style.left = left / ofLayer - origin.left * onScreen / ofLayer + 'px';
++    shown.style.top = top / ofLayer - origin.top * onScreen / ofLayer + 'px';
++    shown.style.width = width / ofLayer + 'px';
++    shown.style.height = height / ofLayer + 'px';
++    shown.style.pointerEvents = 'none';
++    element.style.textShadow = 'none';
++    element.style.webkitTextFillColor = 'transparent';
++    underlined.forEach(function(part) {
++        part.style.textDecorationColor = 'transparent';
++    });
++    if (shown !== canvas) layer.appendChild(shown);
++    return shown;
++}
++
++// Shows what the page drew again.
++function uncover(text) {
++    if (text.canvas === null) return;
++    release(text.canvas);
++    text.canvas.remove();
++    text.canvas = null;
++    text.element.style.textShadow = text.shadow;
++    text.element.style.webkitTextFillColor = '';
++    getUnderlined(text.element).forEach(function(part) {
++        part.style.textDecorationColor = '';
++    });
++}
++
++// Keeps the texts inside a layer smooth. Nothing happens where the letters are smooth already.
++function createSmoothText(layer) {
++    var watched = [];
++    var observers = [];
++    var screenView = null;
++
++    function draw() {
++        watched.forEach(function(text) {
++            if (!text.element.isConnected) return;
++            var canvas = cover(text.element, layer, text.canvas, text.shadow);
++            if (canvas === null) uncover(text);
++            text.canvas = canvas;
++        });
++    }
++    function clear() {
++        observers.forEach(function(observer) {
++            observer.disconnect();
++        });
++        observers = [];
++        layer.ownerDocument.fonts.removeEventListener('loadingdone', draw);
++        if (screenView !== null) screenView.removeEventListener('resize', draw);
++        screenView = null;
++        watched.forEach(uncover);
++        watched = [];
++    }
++    // The texts of now, instead of the ones before. They have to be in the page already.
++    function watch(elements) {
++        clear();
++        var view = layer.ownerDocument.defaultView;
++        if (elements.length === 0 || view === null || !needsSmoothing(layer.ownerDocument)) return;
++        watched = elements.map(function(element) {
++            return { element: element, canvas: null, shadow: element.style.textShadow };
++        });
++        // It calls once at the start, before anything is seen, and again when a font arrives or the window changes.
++        var sizes = new view.ResizeObserver(draw);
++        [layer].concat(elements).forEach(function(element) {
++            sizes.observe(element, { box: 'device-pixel-content-box' });
++        });
++        // Another font can have letters of the same size. It is set on what holds the layer.
++        var looks = new view.MutationObserver(draw);
++        looks.observe(layer.parentElement, { attributes: true, attributeFilter: ['style'] });
++        observers = [sizes, looks];
++        // Two screens can have as many pixels, and other sizes of them.
++        screenView = view;
++        screenView.addEventListener('resize', draw);
++        // A long line is as wide as the film in any font.
++        layer.ownerDocument.fonts.addEventListener('loadingdone', draw);
++    }
++
++    return { watch: watch, clear: clear };
++}
++
++module.exports = {
++    createSmoothText: createSmoothText,
++    getDirection: getDirection,
++    getSurroundings: getSurroundings,
++    parseColor: parseColor,
++    parseShadows: parseShadows,
++    withNeighbours: withNeighbours
++};
+diff --git a/src/withHTMLSubtitles/subtitlesParser.js b/src/withHTMLSubtitles/subtitlesParser.js
+index 7233a07b494a5109eff46c1a8dcb992017731845..c42895bb2050bd2f7ec2b56ea2f43a2740c3b36d 100644
+--- a/src/withHTMLSubtitles/subtitlesParser.js
++++ b/src/withHTMLSubtitles/subtitlesParser.js
+@@ -1,5 +1,6 @@
+ var VTTJS = require('vtt.js');
+ var binarySearchUpperBound = require('./binarySearchUpperBound');
++var textDirection = require('./textDirection');
+ 
+ var CRITICAL_ERROR_CODE = 0;
+ var ASS_TAGS_PATTERN = /\{\\[^}\n]*\}/g;
+@@ -42,6 +43,11 @@ function parse(text) {
+         };
+ 
+         parser.onflush = function() {
++            textDirection.withDirection(cues.map(function(cue) {
++                return cue.text;
++            })).forEach(function(text, index) {
++                cues[index].text = text;
++            });
+             cuesByTime.times = Object.keys(cuesByTime)
+                 .map(function(time) {
+                     return parseInt(time, 10);
+diff --git a/src/withHTMLSubtitles/subtitlesTiming.js b/src/withHTMLSubtitles/subtitlesTiming.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ce92b096745d708e9816ffa4ddf0cb781f74fa2
+--- /dev/null
++++ b/src/withHTMLSubtitles/subtitlesTiming.js
+@@ -0,0 +1,264 @@
++// Moves the lines of a subtitle to the times that fit the video.
++// Every segment is used from its own time of the video on: time in the video = time in the subtitle * rate + offset.
++// Segments are in seconds, like the ones that the shell finds. Lines are in milliseconds.
++
++// A comment is on screen never, so it stays as it is and no line makes room for it.
++var ASS_DIALOGUE = /^(\s*Dialogue\s*:\s*[^,]*,)\s*(\d+:\d{1,2}:\d{1,2}(?:[.,]\d+)?)\s*,\s*(\d+:\d{1,2}:\d{1,2}(?:[.,]\d+)?)\s*,/i;
++// A scene that is there twice moves the lines after it at least this far. With less than that no line is there twice.
++var SCENE_TWICE = 10000;
++// A scene that the video does not have takes its lines with it. After a smaller step every line is still there.
++var SCENE_LOST = 3000;
++// A line that moves less than this stays as it is while somebody reads it. After more than that it was at a wrong place.
++var SMALL_MOVE = 2000;
++// Lines that began so long ago are read, and who goes back to them sees them at their new time.
++var JUST_NOW = 15000;
++// Nobody can read a line that is there for less than this.
++var SHORTEST = 300;
++// A line that has to make room for the next one is there for this long at least, when it was that long before.
++var SHORT = 800;
++// So many lines before one can still be on screen with it.
++var NEIGHBOURS = 6;
++
++function isTiming(segments) {
++    return Array.isArray(segments) && segments.length > 0 && segments.every(function(segment) {
++        return segment && isFinite(segment.from) && isFinite(segment.rate) && isFinite(segment.offset) && segment.rate > 0;
++    });
++}
++
++// The segments that a line belongs to. It keeps the one of its start, so it is never torn apart.
++function findSegments(segments, start) {
++    var at = segments.map(function(segment) { return start * segment.rate + segment.offset * 1000; });
++    var fits = [];
++    segments.forEach(function(segment, index) {
++        // Nothing comes before the first one.
++        var isAfter = index === 0 || at[index] >= segment.from * 1000;
++        var isBefore = index === segments.length - 1 || at[index] < segments[index + 1].from * 1000;
++        if (isAfter && isBefore) fits.push(index);
++    });
++    if (fits.length > 1) {
++        return fits.filter(function(segment, index) {
++            return index === 0 || Math.abs(at[segment] - at[fits[index - 1]]) >= SCENE_TWICE;
++        });
++    }
++    if (fits.length === 0) {
++        // It is between two of them, and the one that is closer to it takes it.
++        for (var index = 1; index < segments.length; index++) {
++            var border = segments[index].from * 1000;
++            if (at[index - 1] >= border && at[index] < border) {
++                if (Math.abs(at[index] - at[index - 1]) >= SCENE_LOST) return [];
++                return [at[index - 1] - border <= border - at[index] ? index - 1 : index];
++            }
++        }
++    }
++    return fits;
++}
++
++// The times of every line, and which segment gave them.
++function place(lines, segments) {
++    if (!isTiming(segments)) {
++        return lines.map(function(line) { return [{ start: line.start, end: line.end, segment: 0 }]; });
++    }
++
++    var placed = lines.map(function(line) {
++        return findSegments(segments, line.start).map(function(index) {
++            var segment = segments[index];
++            return {
++                start: Math.max(0, Math.round(line.start * segment.rate + segment.offset * 1000)),
++                end: Math.round(line.end * segment.rate + segment.offset * 1000),
++                segment: index
++            };
++        }).filter(function(time) { return time.end > time.start; });
++    });
++    return withoutOverlaps(lines, placed);
++}
++
++// Lines that came one after the other still do after a step.
++function withoutOverlaps(lines, placed) {
++    lines.forEach(function(line, index) {
++        placed[index].forEach(function(time) {
++            for (var before = index - 1; before >= Math.max(0, index - NEIGHBOURS); before--) {
++                if (lines[before].end > line.start) continue;
++                placed[before].forEach(function(earlier) {
++                    if (earlier.segment === time.segment || earlier.end <= time.start) return;
++                    var isScene = Math.abs(earlier.start - time.start) >= SCENE_TWICE;
++                    if (isScene) return;
++                    var length = Math.min(earlier.end - earlier.start, SHORT);
++                    earlier.start = Math.max(0, Math.min(earlier.start, time.start - length));
++                    earlier.end = Math.max(time.start, earlier.start + 1);
++                });
++            }
++        });
++    });
++    return placed;
++}
++
++// The lines of one subtitle, in the order of their starts. It knows where they are now, so a new timing never moves a
++// line that somebody reads, and never shows one again that was just there.
++function createTimeline(lines) {
++    var placed = place(lines, null);
++
++    // `now` is a time of the video without what was set by hand, or null when nobody reads anything. `change` is how much
++    // more is set by hand from now on, so what is read stays where it is on screen.
++    function setTiming(segments, now, change) {
++        var next = place(lines, segments);
++        if (now !== null && isFinite(now)) {
++            var later = change || 0;
++            now -= later;
++            var read = [];
++            next.forEach(function(times, index) {
++                if (placed[index].length !== 1 || times.length !== 1) return;
++                var before = placed[index][0];
++                var after = times[0];
++                var start = Math.max(0, before.start - later);
++                var end = before.end - later;
++                if (Math.abs(after.start - start) >= SMALL_MOVE || start > now || start <= now - JUST_NOW) return;
++                // One that is over either way is only seen again by who goes back to it.
++                if (end <= now && after.end <= now) return;
++                times[0] = { start: start, end: end, segment: before.segment };
++                read.push(index);
++            });
++            // The ones after it wait until the line on screen was read, and one that was just said meanwhile comes then too.
++            // Lines are in the order of their starts.
++            var isRead = {};
++            read.forEach(function(index) { isRead[index] = true; });
++            var ahead = read.map(function(index) { return { end: lines[index].end, until: next[index][0].end }; });
++            next.forEach(function(times, index) {
++                if (isRead[index]) return;
++                // Lines that are there together do not wait for each other.
++                var until = ahead.reduce(function(last, line) {
++                    return line.end <= lines[index].start ? Math.max(last, line.until) : last;
++                }, now);
++                times.forEach(function(time) {
++                    if (time.start >= until) return;
++                    // It was still to come, and with its new time it would be over before anybody saw it.
++                    var before = placed[index].length === 1 ? placed[index][0].start - later : 0;
++                    var isNew = before > now && before - time.start < SMALL_MOVE;
++                    var length = isNew ? Math.min(SHORT, time.end - time.start) : SHORTEST;
++                    if (time.end - until >= length) {
++                        if (until > now) time.start = until;
++                    } else if (isNew) {
++                        time.start = until;
++                        time.end = until + length;
++                        ahead.push({ end: lines[index].end, until: time.end });
++                    }
++                });
++            });
++        }
++        placed = next;
++        return placed;
++    }
++
++    return { setTiming: setTiming };
++}
++
++function getLines(cuesByTime) {
++    var cues = [];
++    cuesByTime.times.forEach(function(time) {
++        cuesByTime[time].forEach(function(cue) {
++            if (cue.startTime === time) cues.push(cue);
++        });
++    });
++    return cues;
++}
++
++function byTime(cues) {
++    cues.sort(function(c1, c2) {
++        return c1.startTime - c2.startTime || c1.endTime - c2.endTime;
++    });
++
++    var result = {};
++    cues.forEach(function(cue) {
++        result[cue.startTime] = [];
++        result[cue.endTime] = [];
++    });
++    var times = Object.keys(result).map(Number).sort(function(t1, t2) { return t1 - t2; });
++    var first = 0;
++    cues.forEach(function(cue) {
++        while (times[first] < cue.startTime) first++;
++        for (var i = first; i < times.length && times[i] < cue.endTime; i++) {
++            result[times[i]].push(cue);
++        }
++    });
++    result.times = times;
++    return result;
++}
++
++// A subtitle that the page draws.
++function createCues(cuesByTime) {
++    var cues = getLines(cuesByTime);
++    var timeline = createTimeline(cues.map(function(cue) { return { start: cue.startTime, end: cue.endTime }; }));
++
++    return {
++        setTiming: function(segments, now, change) {
++            var placed = timeline.setTiming(segments, now, change);
++            var moved = [];
++            cues.forEach(function(cue, index) {
++                placed[index].forEach(function(time) {
++                    moved.push(Object.assign({}, cue, { startTime: time.start, endTime: time.end }));
++                });
++            });
++            return byTime(moved);
++        }
++    };
++}
++
++function parseASSTime(value) {
++    var parts = value.replace(',', '.').split(':').map(Number);
++    return (parts[0] * 3600 + parts[1] * 60 + parts[2]) * 1000;
++}
++
++function formatASSTime(value) {
++    var hundredths = Math.round(value / 10);
++    var pad = function(number) { return String(number).padStart(2, '0'); };
++    return Math.floor(hundredths / 360000) + ':' +
++        pad(Math.floor(hundredths / 6000) % 60) + ':' +
++        pad(Math.floor(hundredths / 100) % 60) + '.' +
++        pad(hundredths % 100);
++}
++
++// A subtitle with styles. Its text goes to a renderer with the new times in it: the start and the end are always the
++// second and the third field.
++function createASS(text) {
++    var all = text.split('\n').map(function(line) {
++        var match = ASS_DIALOGUE.exec(line);
++        return match === null ? { text: line } : {
++            head: match[1],
++            start: parseASSTime(match[2]),
++            end: parseASSTime(match[3]),
++            rest: line.slice(match[0].length)
++        };
++    });
++    var lines = all.filter(function(line) { return line.head !== undefined; });
++    // The file can have them in any order.
++    lines.sort(function(one, other) { return one.start - other.start; });
++    lines.forEach(function(line, index) { line.index = index; });
++    var timeline = createTimeline(lines);
++
++    return {
++        setTiming: function(segments, now, change) {
++            var placed = timeline.setTiming(segments, now, change);
++            var isAsBefore = lines.every(function(line) {
++                var times = placed[line.index];
++                return times.length === 1 && times[0].start === line.start && times[0].end === line.end;
++            });
++            if (isAsBefore) return text;
++            var result = [];
++            all.forEach(function(line) {
++                if (line.head === undefined) {
++                    result.push(line.text);
++                    return;
++                }
++                placed[line.index].forEach(function(time) {
++                    result.push(line.head + formatASSTime(time.start) + ',' + formatASSTime(time.end) + ',' + line.rest);
++                });
++            });
++            return result.join('\n');
++        }
++    };
++}
++
++module.exports = {
++    createASS: createASS,
++    createCues: createCues,
++    isTiming: isTiming
++};
+diff --git a/src/withHTMLSubtitles/textDirection.js b/src/withHTMLSubtitles/textDirection.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8be63c769b35875c55cd9f15aaa6463f122d10bc
+--- /dev/null
++++ b/src/withHTMLSubtitles/textDirection.js
+@@ -0,0 +1,62 @@
++var RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/g;
++var LEFT_TO_RIGHT = /[A-Za-z\u00C0-\u058F]/g;
++// The Arabic question mark is not here: it has a direction of its own and always stands right.
++var MARKS = '[.,:;!?\u060C]';
++var STARTS_WITH_MARK = new RegExp('^' + MARKS);
++var ENDS_WITH_MARK = new RegExp(MARKS + '$');
++// Three dots stand on both sides in every subtitle, so they do not say how it was written.
++var SAYS_NOTHING = /<[^>]*>|["\u200E\u200F\u202A-\u202E\u2066-\u2069]|\.{2,}|\u2026/g;
++
++// Invisible characters that tell the browser how to order a line.
++var LEFT_TO_RIGHT_MARK = '\u200E';
++var RIGHT_TO_LEFT_MARK = '\u200F';
++
++function count(letters, text) {
++    return (text.match(letters) || []).length;
++}
++
++function isMostlyRightToLeft(text) {
++    return count(RIGHT_TO_LEFT, text) > count(LEFT_TO_RIGHT, text);
++}
++
++// An Arabic line can have more foreign names than words, but one Arabic word in an English subtitle changes nothing.
++function findRightToLeft(texts) {
++    var all = isMostlyRightToLeft(texts.join('\n'));
++    return function(line) {
++        return all ? count(RIGHT_TO_LEFT, line) > 0 : isMostlyRightToLeft(line);
++    };
++}
++
++// Old players put all lines in left to right order. Many Arabic and Hebrew subtitles were made for them,
++// with the last mark of a sentence written first.
++function isForOldPlayers(texts) {
++    var first = 0;
++    var last = 0;
++    var isRightToLeft = findRightToLeft(texts);
++    texts.forEach(function(text) {
++        text.split('\n').filter(isRightToLeft).forEach(function(line) {
++            var shown = line.replace(SAYS_NOTHING, '').trim();
++            var starts = STARTS_WITH_MARK.test(shown);
++            var ends = ENDS_WITH_MARK.test(shown);
++            if (starts && !ends) first++;
++            if (ends && !starts) last++;
++        });
++    });
++    return first > last;
++}
++
++// Gives every right to left line its direction, so its marks are drawn on the right side of the words.
++function withDirection(texts) {
++    var mark = isForOldPlayers(texts) ? LEFT_TO_RIGHT_MARK : RIGHT_TO_LEFT_MARK;
++    var isRightToLeft = findRightToLeft(texts);
++    return texts.map(function(text) {
++        return text.split('\n').map(function(line) {
++            return isRightToLeft(line) ? mark + line : line;
++        }).join('\n');
++    });
++}
++
++module.exports = {
++    isForOldPlayers: isForOldPlayers,
++    withDirection: withDirection
++};
+diff --git a/src/withHTMLSubtitles/withHTMLSubtitles.js b/src/withHTMLSubtitles/withHTMLSubtitles.js
+index d433b449ee7d07ee6d0a0c737b5bbb94f169cd06..7ac14a0a71374f0611692451af358285f524e837 100644
+--- a/src/withHTMLSubtitles/withHTMLSubtitles.js
++++ b/src/withHTMLSubtitles/withHTMLSubtitles.js
+@@ -11,9 +11,14 @@ var subtitleTypes = require('./subtitleTypes');
+ var createASSRenderer = require('./assRenderer');
+ var createCanvasASSRenderer = require('./canvasASSRenderer');
+ var usesCanvasASS = require('./usesCanvasASS');
++var subtitlesTiming = require('./subtitlesTiming');
++var createSmoothText = require('./smoothText').createSmoothText;
++var toRealSize = require('../subtitlesScale').toRealSize;
+ 
+ const PREVIEW_INTERVAL = 300000;
+ const NATIVE_ASS_TIMEOUT = 10000;
++// The shell takes nothing else from memory.
++const STARTS_AS_ASS = /^\s*\[/;
+ const MAX_TIME_JITTER = 500;
+ const LEGACY_SUBTITLES_ENCODINGS = [
+     ['windows-1250', ['pol', 'cze', 'ces', 'slo', 'slk', 'hun', 'hrv', 'slv', 'rum', 'ron', 'bos', 'alb', 'sqi', 'pl', 'cs', 'sk', 'hu', 'hr', 'sl', 'ro', 'bs', 'sq']],
+@@ -99,6 +104,7 @@ function withHTMLSubtitles(Video) {
+         containerElement.style.position = 'relative';
+         containerElement.style.zIndex = '0';
+         containerElement.appendChild(subtitlesElement);
++        var smoothText = createSmoothText(subtitlesElement);
+ 
+         var videoElement = containerElement.querySelector('video');
+         var nativeTextTrack = null;
+@@ -209,6 +215,10 @@ function withHTMLSubtitles(Video) {
+         var lastTimeIndex = null;
+         var forceRender = false;
+         var cuesByTime = null;
++        // The lines of the selected subtitle, as its file has them.
++        var timedCues = null;
++        var timedASS = null;
++        var timings = {};
+         var events = new EventEmitter();
+         var destroyed = false;
+         var tracks = [];
+@@ -240,8 +250,14 @@ function withHTMLSubtitles(Video) {
+             options.shellTransport.capabilities &&
+             options.shellTransport.capabilities.nativeAssSubtitles === true;
+         var nativeAssTrackId = null;
++        // Is on screen until the same subtitle with new times is there.
++        var oldNativeAssTrackId = null;
+         var pendingNativeAss = null;
++        // When the lines moved last while somebody read them. Who goes back from there sees them all at their new times.
++        var movedAt = null;
+         var abandonedNativeAssTitles = [];
++        // How often in a row mpv said nothing about the subtitle that is chosen.
++        var nativeAssFailures = 0;
+         var removingNativeAssTrackIds = [];
+ 
+         var observedProps = {
+@@ -300,6 +316,12 @@ function withHTMLSubtitles(Video) {
+                 rafId = null;
+             }
+         }
++        function clearLines() {
++            smoothText.clear();
++            while (subtitlesElement.hasChildNodes()) {
++                subtitlesElement.removeChild(subtitlesElement.lastChild);
++            }
++        }
+         function renderSubtitles() {
+             var time = getCurrentTime();
+ 
+@@ -311,10 +333,9 @@ function withHTMLSubtitles(Video) {
+             }
+ 
+             if (cuesByTime === null || time === null) {
+-                if (lastTimeIndex !== null) {
+-                    while (subtitlesElement.hasChildNodes()) {
+-                        subtitlesElement.removeChild(subtitlesElement.lastChild);
+-                    }
++                // What is on the screen decides, because a new film or track forgets the index while its last line still stands.
++                if (subtitlesElement.hasChildNodes()) {
++                    clearLines();
+                     lastTimeIndex = null;
+                 }
+                 forceRender = false;
+@@ -328,15 +349,15 @@ function withHTMLSubtitles(Video) {
+             lastTimeIndex = timeIndex;
+             forceRender = false;
+ 
+-            while (subtitlesElement.hasChildNodes()) {
+-                subtitlesElement.removeChild(subtitlesElement.lastChild);
+-            }
++            clearLines();
+ 
+             if (timeIndex === -1) {
+                 return;
+             }
+ 
+             subtitlesElement.style.bottom = getEffectiveSubtitlesOffset(offset) + '%';
++            // This box shrinks as the offset grows; do not let it clip the cues.
++            subtitlesElement.style.overflow = 'visible';
+             subtitlesElement.style.opacity = opacity;
+             var topCuesElement = document.createElement('div');
+             topCuesElement.style.position = 'absolute';
+@@ -348,14 +369,20 @@ function withHTMLSubtitles(Video) {
+             bottomCuesElement.style.bottom = '0';
+             bottomCuesElement.style.right = '0';
+             bottomCuesElement.style.left = '0';
++            // Shift by the cue's own height so 0% rests on the bottom edge and 100% on the top edge, like mpv's sub-pos.
++            bottomCuesElement.style.transform = 'translateY(' + (offset >= offsetMinimum ? offset : 0) + '%)';
+             subtitlesElement.appendChild(topCuesElement);
+             subtitlesElement.appendChild(bottomCuesElement);
+-            subtitlesRenderer.render(cuesByTime, timeIndex).forEach(function(cueNode) {
++            var cueNodes = subtitlesRenderer.render(cuesByTime, timeIndex);
++            cueNodes.forEach(function(cueNode) {
+                 cueNode.style.display = 'inline-block';
+                 cueNode.style.padding = '0.2em';
+                 cueNode.style.whiteSpace = 'pre-wrap';
++                // Every line has its own direction, whatever the language of the page is.
++                cueNode.style.unicodeBidi = 'plaintext';
+                 var fontSizeMultiplier = window.screen720p ? 1.538 : 1;
+-                cueNode.style.fontSize = Math.floor((size / 25) * fontSizeMultiplier) + 'vmin';
++                // Not rounded, so every size looks different and matches the subtitles drawn by mpv.
++                cueNode.style.fontSize = (toRealSize(size) / 25) * fontSizeMultiplier + 'vmin';
+                 cueNode.style.color = textColor;
+                 cueNode.style.backgroundColor = backgroundColor;
+                 cueNode.style.fontWeight = bold ? 'bold' : 'normal';
+@@ -364,6 +391,7 @@ function withHTMLSubtitles(Video) {
+                 cuesElement.appendChild(cueNode);
+                 cuesElement.appendChild(document.createElement('br'));
+             });
++            smoothText.watch(cueNodes);
+         }
+         function setPreview() {
+             if (cuesByTime === null || videoState.time === null || !isFinite(videoState.time)) {
+@@ -391,12 +419,20 @@ function withHTMLSubtitles(Video) {
+         function onVideoPropEvent(eventName, propName, propValue) {
+             switch (propName) {
+                 case 'time': {
++                    var isOpen = typeof propValue === 'number' && isFinite(propValue);
+                     var extrapolatedTime = getCurrentTime();
+                     var timeBehind = extrapolatedTime - propValue;
+                     var isTimeJitter = !videoState.paused && !videoState.buffering && propValue !== null && extrapolatedTime !== null && timeBehind > 0 && timeBehind < MAX_TIME_JITTER;
+                     videoState.minTime = isTimeJitter ? extrapolatedTime : -Infinity;
+                     videoState.time = propValue;
+                     videoState.lastSyncAt = Date.now();
++                    if (isOpen && pendingNativeAss !== null && pendingNativeAss.send !== null) {
++                        pendingNativeAss.send();
++                    }
++                    if (isOpen && movedAt !== null && propValue < movedAt - MAX_TIME_JITTER) {
++                        movedAt = null;
++                        moveLines(false, 0);
++                    }
+                     if (usingASSRenderer) {
+                         assRenderer.setTime(getCurrentTime(), true);
+                     }
+@@ -495,7 +531,7 @@ function withHTMLSubtitles(Video) {
+                 options.shellTransport.send('mpv-command', ['sub-remove', rawTrackId]);
+             }
+         }
+-        function clearNativeASS() {
++        function abandonPendingNativeASS() {
+             if (pendingNativeAss !== null) {
+                 clearTimeout(pendingNativeAss.timeout);
+                 if (!abandonedNativeAssTitles.includes(pendingNativeAss.title)) {
+@@ -503,13 +539,19 @@ function withHTMLSubtitles(Video) {
+                 }
+                 pendingNativeAss = null;
+             }
+-            if (nativeAssTrackId !== null) {
+-                removeNativeASSTrack(nativeAssTrackId);
+-                nativeAssTrackId = null;
+-            }
++        }
++        function clearNativeASS() {
++            movedAt = null;
++            abandonPendingNativeASS();
++            [nativeAssTrackId, oldNativeAssTrackId].forEach(function(trackId) {
++                if (trackId !== null) removeNativeASSTrack(trackId);
++            });
++            nativeAssTrackId = null;
++            oldNativeAssTrackId = null;
++            nativeAssFailures = 0;
+         }
+         function isNativeASSSelection(trackId) {
+-            return nativeAssTrackId === trackId || removingNativeAssTrackIds.includes(trackId);
++            return nativeAssTrackId === trackId || oldNativeAssTrackId === trackId || removingNativeAssTrackIds.includes(trackId);
+         }
+         function canDelegateNativeASS(track) {
+             return nativeAssSubtitlesSupported &&
+@@ -564,6 +606,7 @@ function withHTMLSubtitles(Video) {
+         }
+         function isManagedNativeASSTrack(track) {
+             return track.id === nativeAssTrackId ||
++                track.id === oldNativeAssTrackId ||
+                 removingNativeAssTrackIds.includes(track.id) ||
+                 (pendingNativeAss !== null && track.nativeExternalTitle === pendingNativeAss.title) ||
+                 abandonedNativeAssTitles.includes(track.nativeExternalTitle);
+@@ -597,16 +640,24 @@ function withHTMLSubtitles(Video) {
+             }
+ 
+             var loadedTrack = pendingNativeAss.track;
++            var isReload = pendingNativeAss.isReload;
+             clearTimeout(pendingNativeAss.timeout);
+             pendingNativeAss = null;
++            nativeAssFailures = 0;
+             nativeAssTrackId = matchingTrack.id;
+             options.shellTransport.send('mpv-set-prop', ['sid', getNativeASSRawTrackId(nativeAssTrackId)]);
++            if (oldNativeAssTrackId !== null) {
++                removeNativeASSTrack(oldNativeAssTrackId);
++                oldNativeAssTrackId = null;
++            }
+             video.dispatch({
+                 type: 'setProp',
+                 propName: 'subtitlesDelay',
+                 propValue: (delay || 0) / 1000,
+             });
+-            events.emit('extraSubtitlesTrackLoaded', loadedTrack);
++            if (!isReload) {
++                events.emit('extraSubtitlesTrackLoaded', loadedTrack);
++            }
+         }
+         function updateTrackASS(track, isASS) {
+             var trackIndex = tracks.findIndex(function(candidate) {
+@@ -653,7 +704,7 @@ function withHTMLSubtitles(Video) {
+ 
+             return Promise.reject(new Error('No `url`, `content` or `buffer` field available for this track'));
+         }
+-        function loadPlainSubtitles(track, text, isASS, currentRequestId) {
++        function loadPlainSubtitles(track, text, isASS, currentRequestId, isReload) {
+             usingASSRenderer = false;
+             setASSSubtitlesStylingActive(false);
+             subtitlesElement.style.display = isVideoOutsidePage() ? 'none' : '';
+@@ -670,17 +721,18 @@ function withHTMLSubtitles(Video) {
+                         return null;
+                     }
+ 
+-                    cuesByTime = result;
++                    timedCues = subtitlesTiming.createCues(result);
++                    cuesByTime = timedCues.setTiming(timings[track.id], null);
+                     startRenderLoop();
+                     setPreview();
+                     if (isVideoOutsidePage() && nativeTextTrack === null) {
+                         onVideoLeavePage();
+                     }
+-                    events.emit('extraSubtitlesTrackLoaded', track);
++                    if (!isReload) events.emit('extraSubtitlesTrackLoaded', track);
+                     return track;
+                 });
+         }
+-        function fallbackFromASS(error, track, text, currentRequestId) {
++        function fallbackFromASS(error, track, text, currentRequestId, isReload) {
+             currentRequestId = currentRequestId || selectionRequestId;
+             if (!track || currentRequestId !== selectionRequestId || selectedTrackId !== track.id) {
+                 return Promise.resolve(null);
+@@ -689,7 +741,7 @@ function withHTMLSubtitles(Video) {
+             reportSubtitleError(error, track);
+             assRenderer.destroy();
+             return typeof text === 'string' ?
+-                loadPlainSubtitles(track, text, true, currentRequestId) :
++                loadPlainSubtitles(track, text, true, currentRequestId, isReload) :
+                 Promise.resolve(null);
+         }
+         function clearEmbeddedASS() {
+@@ -705,6 +757,7 @@ function withHTMLSubtitles(Video) {
+             setASSSubtitlesStylingActive(false);
+             assRenderer.destroy();
+             subtitlesElement.style.display = '';
++            renderSubtitles();
+             if (selectedTrackId === null) {
+                 stopRenderLoop();
+             }
+@@ -747,9 +800,7 @@ function withHTMLSubtitles(Video) {
+             usingASSRenderer = true;
+             setASSSubtitlesStylingActive(false);
+             subtitlesElement.style.display = 'none';
+-            while (subtitlesElement.hasChildNodes()) {
+-                subtitlesElement.removeChild(subtitlesElement.lastChild);
+-            }
++            clearLines();
+             lastTimeIndex = null;
+             assRenderer.setDelay(0);
+             assRenderer.setOpacity(embeddedSubtitlesOpacity);
+@@ -846,13 +897,23 @@ function withHTMLSubtitles(Video) {
+                     }
+                 });
+         }
+-        function loadASSSubtitles(track, text, currentRequestId) {
++        function getTimedASS(text) {
++            if (timedASS === null || timedASS.text !== text) {
++                timedASS = { text: text, timing: subtitlesTiming.createASS(text) };
++            }
++            return timedASS.timing;
++        }
++        // The time as the lines know it, without the delay that was set by hand.
++        function getTimeOfLines() {
++            var time = getCurrentTime();
++            return time === null ? null : time - (delay || 0);
++        }
++        function loadASSSubtitles(track, originalText, currentRequestId, isReload) {
++            var text = getTimedASS(originalText).setTiming(timings[track.id], null);
+             cuesByTime = null;
+             usingASSRenderer = true;
+             subtitlesElement.style.display = 'none';
+-            while (subtitlesElement.hasChildNodes()) {
+-                subtitlesElement.removeChild(subtitlesElement.lastChild);
+-            }
++            clearLines();
+             lastTimeIndex = null;
+             assRenderer.setDelay(delay);
+             assRenderer.setOpacity(opacity);
+@@ -868,27 +929,32 @@ function withHTMLSubtitles(Video) {
+                     }
+                     if (loadedTrack !== null) {
+                         setASSSubtitlesStylingActive(true);
+-                        events.emit('extraSubtitlesTrackLoaded', track);
++                        if (!isReload) events.emit('extraSubtitlesTrackLoaded', track);
+                     }
+                     return loadedTrack;
+                 })
+                 .catch(function(error) {
+-                    return fallbackFromASS(error, track, text, currentRequestId);
++                    return fallbackFromASS(error, track, originalText, currentRequestId, isReload);
+                 });
+         }
+-        function loadWebSubtitles(track, text, isASS, currentRequestId) {
++        // With `isReload` the subtitle was there already, so nobody is told again.
++        function loadWebSubtitles(track, text, isASS, currentRequestId, isReload) {
+             return isASS && assSubtitlesStylingEnabled ?
+-                loadASSSubtitles(track, text, currentRequestId) :
+-                loadPlainSubtitles(track, text, isASS, currentRequestId);
++                loadASSSubtitles(track, text, currentRequestId, isReload) :
++                loadPlainSubtitles(track, text, isASS, currentRequestId, isReload);
+         }
+-        function delegateNativeASS(track, url, text, currentRequestId) {
++        // mpv gets the text and not its address: the text is here already, and the streaming server opens only for the app.
++        // `getText` gives it with the times of the moment in which it goes.
++        function delegateNativeASS(track, text, currentRequestId, getText, isReload) {
+             var title = '__stremio_external_ass_' + currentRequestId;
+             var pending = {
+                 track: track,
+                 title: title,
++                isReload: isReload === true,
+                 timeout: null,
++                send: null,
+             };
+-            pending.timeout = setTimeout(function() {
++            function onTooLate() {
+                 if (pendingNativeAss !== pending ||
+                     currentRequestId !== selectionRequestId ||
+                     selectedTrackId !== track.id) {
+@@ -897,20 +963,41 @@ function withHTMLSubtitles(Video) {
+ 
+                 pendingNativeAss = null;
+                 abandonedNativeAssTitles.push(title);
+-                if (typeof text === 'string') {
+-                    loadWebSubtitles(track, text, true, currentRequestId);
+-                } else {
+-                    loadSelectedTrack(track, subtitleTypes.shouldUseASSFallback(track, assSubtitlesStylingEnabled), currentRequestId, true);
++                nativeAssFailures++;
++                if (oldNativeAssTrackId !== null && nativeAssFailures < 2) {
++                    // The lines are still there with their old times, and that is better than none until it is there.
++                    delegateNativeASS(track, text, ++selectionRequestId, function() {
++                        return getTimedASS(text).setTiming(timings[track.id], getTimeOfLines());
++                    }, isReload);
++                    return;
+                 }
+-            }, NATIVE_ASS_TIMEOUT);
++                // What mpv still shows goes when the page has the same lines, and the film never knows the difference.
++                loadWebSubtitles(track, text, true, currentRequestId, isReload)
++                    .then(function(loaded) {
++                        if (loaded && currentRequestId === selectionRequestId) {
++                            clearNativeASS();
++                        }
++                    })
++                    .catch(function(error) {
++                        if (currentRequestId === selectionRequestId) {
++                            reportSubtitleError(error, track);
++                        }
++                    });
++            }
++            pending.send = function() {
++                pending.send = null;
++                pending.timeout = setTimeout(onTooLate, NATIVE_ASS_TIMEOUT);
++                options.shellTransport.send('mpv-command', [
++                    'sub-add',
++                    'memory://' + getText(),
++                    'auto',
++                    title,
++                    track.lang,
++                ]);
++            };
+             pendingNativeAss = pending;
+-            options.shellTransport.send('mpv-command', [
+-                'sub-add',
+-                url,
+-                'auto',
+-                title,
+-                track.lang,
+-            ]);
++            // A film that opens takes away what mpv got before it.
++            if (typeof videoState.time === 'number' && isFinite(videoState.time)) pending.send();
+         }
+         function loadSelectedTrack(track, isFallback, currentRequestId, forceWeb) {
+             return getSubtitlesData(track, isFallback)
+@@ -920,11 +1007,12 @@ function withHTMLSubtitles(Video) {
+                     }
+ 
+                     selectedSubtitleText = text;
+-                    var sourceURL = isFallback ? track.fallbackUrl : track.url;
+                     var isASS = subtitleTypes.isASSSubtitleSource(track, text, isFallback);
+                     updateTrackASS(track, isASS);
+-                    if (!forceWeb && canDelegateNativeASS(track) && isASS && typeof sourceURL === 'string') {
+-                        delegateNativeASS(track, sourceURL, text, currentRequestId);
++                    if (!forceWeb && canDelegateNativeASS(track) && isASS && STARTS_AS_ASS.test(text)) {
++                        delegateNativeASS(track, text, currentRequestId, function() {
++                            return getTimedASS(text).setTiming(timings[track.id], null);
++                        }, false);
+                         return null;
+                     }
+                     return loadWebSubtitles(track, text, isASS, currentRequestId);
+@@ -941,6 +1029,54 @@ function withHTMLSubtitles(Video) {
+                     return null;
+                 });
+         }
++        // `nextDelay` is what is set by hand from now on, when that changes with the timing. A timing that was saved comes
++        // right after the subtitle, before anybody reads a line of it.
++        function setTiming(trackId, segments, nextDelay, isRead) {
++            if (subtitlesTiming.isTiming(segments)) {
++                timings[trackId] = segments;
++            } else {
++                delete timings[trackId];
++            }
++            if (selectedTrackId !== trackId) {
++                return;
++            }
++
++            movedAt = videoState.time;
++            moveLines(isRead !== false, typeof nextDelay === 'number' && isFinite(nextDelay) ? nextDelay - (delay || 0) : 0);
++        }
++        // Puts the lines at the times of now. A line that somebody reads stays where it is.
++        function moveLines(isRead, change) {
++            var timing = timings[selectedTrackId];
++            var now = isRead ? getTimeOfLines() : null;
++            // While the page takes over from mpv, what mpv still shows is not asked for new times any more.
++            var isNative = nativeAssTrackId !== null || pendingNativeAss !== null || oldNativeAssTrackId !== null && nativeAssFailures < 2;
++            if (isNative) {
++                // mpv already has the old times, so it gets the subtitle again. The first time is still told to everyone.
++                var isReload = pendingNativeAss === null || pendingNativeAss.isReload;
++                abandonPendingNativeASS();
++                if (nativeAssTrackId !== null) {
++                    oldNativeAssTrackId = nativeAssTrackId;
++                    nativeAssTrackId = null;
++                }
++                var track = tracks.find(function(candidate) { return candidate.id === selectedTrackId; });
++                var text = selectedSubtitleText;
++                delegateNativeASS(track, text, ++selectionRequestId, function() {
++                    return getTimedASS(text).setTiming(timing, isReload ? now : null, change);
++                }, isReload);
++            } else if (usingASSRenderer) {
++                if (selectedSubtitleText !== null) {
++                    assRenderer.setTrack(getTimedASS(selectedSubtitleText).setTiming(timing, now, change));
++                }
++            } else if (timedCues !== null) {
++                cuesByTime = timedCues.setTiming(timing, now, change);
++                if (nativeTextTrack !== null) {
++                    createNativeTrack();
++                }
++                forceRender = true;
++                renderSubtitles();
++                setPreview();
++            }
++        }
+         function getProp(propName, videoPropValue) {
+             switch (propName) {
+                 case 'subtitlesOffset': {
+@@ -1206,6 +1342,8 @@ function withHTMLSubtitles(Video) {
+                     removeNativeTrack();
+                     nativeASSCues = null;
+                     cuesByTime = null;
++                    timedCues = null;
++                    timedASS = null;
+                     selectedTrackId = null;
+                     selectedSubtitleText = null;
+                     delay = null;
+@@ -1225,16 +1363,7 @@ function withHTMLSubtitles(Video) {
+                         selectedTrackId = selectedTrack.id;
+                         delay = 0;
+                         var isFallback = subtitleTypes.shouldUseASSFallback(selectedTrack, assSubtitlesStylingEnabled || canDelegateNativeASS(selectedTrack));
+-                        var sourceURL = isFallback ? selectedTrack.fallbackUrl : selectedTrack.url;
+-                        var selectedSourceIsASS = subtitleTypes.isASSSubtitleTrack(Object.assign({}, selectedTrack, {
+-                            url: sourceURL,
+-                            fallbackUrl: null,
+-                        }));
+-                        if (canDelegateNativeASS(selectedTrack) && selectedSourceIsASS && typeof sourceURL === 'string') {
+-                            delegateNativeASS(selectedTrack, sourceURL, null, currentRequestId);
+-                        } else {
+-                            loadSelectedTrack(selectedTrack, isFallback, currentRequestId, false);
+-                        }
++                        loadSelectedTrack(selectedTrack, isFallback, currentRequestId, false);
+                     }
+                     renderSubtitles();
+                     onPropChanged('selectedExtraSubtitlesTrackId');
+@@ -1245,7 +1374,8 @@ function withHTMLSubtitles(Video) {
+                     if (selectedTrackId !== null && propValue !== null && isFinite(propValue)) {
+                         delay = parseInt(propValue, 10);
+                         assRenderer.setDelay(delay);
+-                        if (nativeAssTrackId !== null || pendingNativeAss !== null) {
++                        // The lines with the old times keep the old delay. The new ones bring this one with them.
++                        if (nativeAssTrackId !== null || pendingNativeAss !== null && oldNativeAssTrackId === null) {
+                             video.dispatch({
+                                 type: 'setProp',
+                                 propName: 'subtitlesDelay',
+@@ -1430,9 +1560,8 @@ function withHTMLSubtitles(Video) {
+                 }
+                 case 'addLocalSubtitles': {
+                     if (commandArgs && typeof commandArgs.filename === 'string' && commandArgs.buffer instanceof ArrayBuffer) {
+-                        var id = 'LOCAL_' + tracks
+-                            .filter(function(track) { return track.local; })
+-                            .length;
++                        // The name and the size are in it too, because timings are saved for it.
++                        var id = ['LOCAL', tracks.filter(function(track) { return track.local; }).length, commandArgs.buffer.byteLength, commandArgs.filename].join('_');
+ 
+                         var track = {
+                             id: id,
+@@ -1455,6 +1584,13 @@ function withHTMLSubtitles(Video) {
+ 
+                     return true;
+                 }
++                case 'setExtraSubtitlesTiming': {
++                    if (commandArgs && typeof commandArgs.id === 'string') {
++                        setTiming(commandArgs.id, commandArgs.segments, commandArgs.delay, commandArgs.isRead);
++                    }
++
++                    return true;
++                }
+                 case 'load': {
+                     command('unload');
+                     assSubtitlesStylingEnabled = commandArgs.assSubtitlesStyling === true;
+@@ -1479,6 +1615,10 @@ function withHTMLSubtitles(Video) {
+                 }
+                 case 'unload': {
+                     selectionRequestId = selectionRequestId + 1;
++                    videoState.time = null;
++                    // What was still on its way belongs to the film that is closed.
++                    if (embeddedASSWindow && embeddedASSWindow.controller) embeddedASSWindow.controller.abort();
++                    embeddedASSWindow = null;
+                     clearNativeASS();
+                     abandonedNativeAssTitles = [];
+                     removingNativeAssTrackIds = [];
+@@ -1487,6 +1627,9 @@ function withHTMLSubtitles(Video) {
+                     stopRenderLoop();
+                     lastTimeIndex = null;
+                     cuesByTime = null;
++                    timedCues = null;
++                    timedASS = null;
++                    timings = {};
+                     tracks = [];
+                     selectedTrackId = null;
+                     selectedSubtitleText = null;
+@@ -1530,6 +1673,7 @@ function withHTMLSubtitles(Video) {
+                     onPropChanged('assSubtitlesStylingActive');
+                     video.dispatch({ type: 'command', commandName: 'destroy' });
+                     events.removeAllListeners();
++                    smoothText.clear();
+                     containerElement.removeChild(subtitlesElement);
+                     return true;
+                 }
+@@ -1591,7 +1735,7 @@ function withHTMLSubtitles(Video) {
+         external: Video.manifest.external,
+         props: Video.manifest.props.concat(['subtitlesOffsetMinimum', 'extraSubtitlesTracks', 'selectedExtraSubtitlesTrackId', 'extraSubtitlesDelay', 'extraSubtitlesSize', 'extraSubtitlesOffset', 'extraSubtitlesTextColor', 'extraSubtitlesBackgroundColor', 'extraSubtitlesOutlineColor', 'extraSubtitlesBold', 'extraSubtitlesOpacity', 'extraSubtitlesPreview', 'assSubtitlesStylingActive'])
+             .filter(function(value, index, array) { return array.indexOf(value) === index; }),
+-        commands: Video.manifest.commands.concat(['load', 'unload', 'destroy', 'addExtraSubtitlesTracks', 'addLocalSubtitles', 'addEmbeddedASSSources', 'addEmbeddedASSFonts'])
++        commands: Video.manifest.commands.concat(['load', 'unload', 'destroy', 'addExtraSubtitlesTracks', 'addLocalSubtitles', 'setExtraSubtitlesTiming', 'addEmbeddedASSSources', 'addEmbeddedASSFonts'])
+             .filter(function(value, index, array) { return array.indexOf(value) === index; }),
+         events: Video.manifest.events.concat(['propValue', 'propChanged', 'error', 'extraSubtitlesTrackLoaded', 'extraSubtitlesTrackAdded'])
+             .filter(function(value, index, array) { return array.indexOf(value) === index; })
+diff --git a/src/withStreamingServer/fetchVideoParams.js b/src/withStreamingServer/fetchVideoParams.js
+index 774909a2d33ba33d092286de4f2252a61257711a..5bd304d8de1ba5a725cccb78ee37fac05d432ff1 100644
+--- a/src/withStreamingServer/fetchVideoParams.js
++++ b/src/withStreamingServer/fetchVideoParams.js
+@@ -40,41 +40,6 @@ function fetchOpensubtitlesParams(streamingServerURL, mediaURL, behaviorHints) {
+         });
+ }
+ 
+-function fetchEmbeddedSubtitleSignature(streamingServerURL, mediaURL, probe) {
+-    if (
+-        probe &&
+-        Array.isArray(probe.streams) &&
+-        !probe.streams.some(function(stream) { return stream.track === 'subtitle'; })
+-    ) {
+-        return Promise.resolve({ signature: null, videoFpsMilli: null });
+-    }
+-    var queryParams = new URLSearchParams([['videoUrl', mediaURL]]);
+-    if (probe && probe.format && typeof probe.format.name === 'string') {
+-        queryParams.set('container', probe.format.name);
+-    }
+-    return fetch(url.resolve(streamingServerURL, '/subtitleSignature?' + queryParams.toString()))
+-        .then(function(resp) {
+-            if (resp.ok) {
+-                return resp.json();
+-            }
+-
+-            throw new Error(resp.status + ' (' + resp.statusText + ')');
+-        })
+-        .then(function(resp) {
+-            if (resp.error) {
+-                throw new Error(resp.error);
+-            }
+-            var result = resp.result || {};
+-            return {
+-                signature: typeof result.signature === 'string' ? result.signature : null,
+-                videoFpsMilli: Number.isInteger(result.videoFpsMilli) && result.videoFpsMilli > 0 ?
+-                    result.videoFpsMilli
+-                    :
+-                    null
+-            };
+-        });
+-}
+-
+ function fetchFilename(streamingServerURL, mediaURL, infoHash, fileIdx, behaviorHints) {
+     if (behaviorHints && typeof behaviorHints.filename === 'string') {
+         return Promise.resolve(behaviorHints.filename);
+@@ -159,8 +124,7 @@ function fetchVideoParams(streamingServerURL, mediaURL, infoHash, fileIdx, behav
+             size: null,
+             filename: null,
+             fpsMilli: frameRate !== null ? Math.round(frameRate * 1000) : null,
+-            durationMs: duration !== null ? Math.round(duration * 1000) : null,
+-            embeddedSubtitleSignature: null
++            durationMs: duration !== null ? Math.round(duration * 1000) : null
+         };
+ 
+         if (results[0].status === 'fulfilled') {
+@@ -183,4 +147,3 @@ function fetchVideoParams(streamingServerURL, mediaURL, infoHash, fileIdx, behav
+ }
+ 
+ module.exports = fetchVideoParams;
+-module.exports.fetchEmbeddedSubtitleSignature = fetchEmbeddedSubtitleSignature;
+diff --git a/src/withStreamingServer/withStreamingServer.js b/src/withStreamingServer/withStreamingServer.js
+index 4b023ea00d7f915c5b0d769a44ca5eb28e466633..6366f2c877966c9f2958140b71ce1c4c9894aad2 100644
+--- a/src/withStreamingServer/withStreamingServer.js
++++ b/src/withStreamingServer/withStreamingServer.js
+@@ -157,8 +157,6 @@ function withStreamingServer(Video) {
+         var loaded = false;
+         var actionsQueue = [];
+         var videoParams = null;
+-        var preparedEmbeddedSubtitleSignature = null;
+-        var preparedVideoFpsMilli = null;
+         var events = new EventEmitter();
+         var destroyed = false;
+         var observedProps = {
+@@ -379,52 +377,26 @@ function withStreamingServer(Video) {
+                                         }).catch(function() {});
+                                 }
+ 
+-                                fetchVideoParams.fetchEmbeddedSubtitleSignature(
+-                                    commandArgs.streamingServerURL,
+-                                    result.mediaURL,
+-                                    result.probe
+-                                ).then(function(response) {
+-                                    if (commandArgs !== loadArgs || response === null) {
+-                                        return;
+-                                    }
+-                                    if (typeof response.signature === 'string') {
+-                                        preparedEmbeddedSubtitleSignature = response.signature;
+-                                    }
+-                                    if (response.videoFpsMilli !== null) {
+-                                        preparedVideoFpsMilli = response.videoFpsMilli;
+-                                    }
+-                                    if (videoParams !== null) {
+-                                        var nextVideoParams = videoParams;
+-                                        if (preparedEmbeddedSubtitleSignature !== null && nextVideoParams.embeddedSubtitleSignature !== preparedEmbeddedSubtitleSignature) {
+-                                            nextVideoParams = Object.assign({}, nextVideoParams, {
+-                                                embeddedSubtitleSignature: preparedEmbeddedSubtitleSignature
+-                                            });
+-                                        }
+-                                        if (preparedVideoFpsMilli !== null && nextVideoParams.fpsMilli === null) {
+-                                            nextVideoParams = Object.assign({}, nextVideoParams, {
+-                                                fpsMilli: preparedVideoFpsMilli
+-                                            });
+-                                        }
+-                                        if (nextVideoParams !== videoParams) {
+-                                            videoParams = nextVideoParams;
+-                                            onPropChanged('videoParams');
+-                                        }
+-                                    }
+-                                }).catch(function() {});
++                                var requestVideoParams = function() {
++                                    return fetchVideoParams(commandArgs.streamingServerURL, result.mediaURL, result.infoHash, result.fileIdx, commandArgs.stream.behaviorHints, result.probe);
++                                };
++                                // Subtitles wait for this, so a direct link is read while the player opens it.
++                                // The first pieces of a torrent are for the player.
++                                var earlyVideoParams = result.infoHash ? null : requestVideoParams();
++                                if (earlyVideoParams !== null) {
++                                    earlyVideoParams.catch(function() {});
++                                }
+ 
+                                 isPlayerLoaded(video, Video.manifest.props)
+                                     .then(function() {
+-                                        return fetchVideoParams(commandArgs.streamingServerURL, result.mediaURL, result.infoHash, result.fileIdx, commandArgs.stream.behaviorHints, result.probe);
++                                        return earlyVideoParams || requestVideoParams();
+                                     })
+                                     .then(function(result) {
+                                         if (commandArgs !== loadArgs) {
+                                             return;
+                                         }
+ 
+-                                        videoParams = Object.assign({}, result, {
+-                                            embeddedSubtitleSignature: preparedEmbeddedSubtitleSignature,
+-                                            fpsMilli: result.fpsMilli !== null ? result.fpsMilli : preparedVideoFpsMilli
+-                                        });
++                                        videoParams = result;
+                                         onPropChanged('videoParams');
+                                     })
+                                     .catch(function(error) {
+@@ -434,7 +406,7 @@ function withStreamingServer(Video) {
+ 
+                                         // eslint-disable-next-line no-console
+                                         console.error(error);
+-                                        videoParams = { hash: null, size: null, filename: null, fpsMilli: null, durationMs: null, embeddedSubtitleSignature: null };
++                                        videoParams = { hash: null, size: null, filename: null, fpsMilli: null, durationMs: null };
+                                         onPropChanged('videoParams');
+                                     });
+                             })
+@@ -490,8 +462,6 @@ function withStreamingServer(Video) {
+                     loaded = false;
+                     actionsQueue = [];
+                     videoParams = null;
+-                    preparedEmbeddedSubtitleSignature = null;
+-                    preparedVideoFpsMilli = null;
+                     onPropChanged('stream');
+                     onPropChanged('videoParams');
+                     return false;

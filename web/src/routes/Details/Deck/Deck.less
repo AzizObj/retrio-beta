@@ -1,0 +1,192 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@figures: 'NoirTechnical', 'NoirArabic', sans-serif;
+// Between this and the small layout of the app, the source goes under the name.
+@two-rows: 900px;
+
+.deck {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.6rem;
+    height: var(--deck-height);
+    padding-inline: 1.467rem 1.6rem;
+    border-radius: 1.867rem;
+    overflow: visible;
+    background-color: color-mix(in srgb, color-mix(in srgb, var(--foreground-color-primary) 1.5%, var(--background-color-primary)) 90%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line), 0 1.6rem 2.933rem rgba(0, 0, 0, 0.34);
+}
+
+.play {
+    .focus-ring();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--deck-height) * 0.643);
+    height: calc(var(--deck-height) * 0.643);
+    border-radius: 50%;
+    color: var(--signal-text);
+    background-color: var(--signal);
+    transition: transform @press;
+
+    &:hover {
+        background-color: var(--signal-hover);
+    }
+
+    &:active {
+        transform: scale(0.96);
+    }
+
+    &:global(.disabled) {
+        opacity: 0.34;
+    }
+
+    .icon {
+        width: 2.133rem;
+        height: 2.133rem;
+    }
+}
+
+.now {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+}
+
+.what {
+    .whole-letters();
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.8rem;
+    white-space: nowrap;
+}
+
+.name {
+    .cut-at-the-side();
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 1.533rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--foreground-color-primary);
+}
+
+.name-block {
+    width: 16rem;
+    height: 1.6rem;
+    border-radius: 0.533rem;
+    background-color: color-mix(in srgb, var(--foreground-color-primary) 8%, transparent);
+}
+
+.episode {
+    flex: none;
+    font-family: @figures;
+    font-size: 1.067rem;
+    font-weight: 500;
+    color: var(--text-dim);
+}
+
+.keys {
+    flex: none;
+}
+
+.slots {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    gap: 0.8rem;
+    min-width: 0;
+    overflow: visible;
+}
+
+// The time of a film runs the same way in every language.
+.run {
+    --cassette-width: 3.2rem;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    // Half of the cassette goes past each end of the tape, and the times keep clear of it.
+    gap: calc(var(--cassette-width) / 2 + 0.4rem);
+    direction: ltr;
+    height: 1.867rem;
+    margin-top: 0.133rem;
+    border-radius: 0.667rem;
+    overflow: visible;
+
+    &:global(.disabled) {
+        opacity: 1;
+    }
+}
+
+.tape {
+    flex: 1;
+    min-width: 0;
+}
+
+.time {
+    flex: none;
+    min-width: 3.2rem;
+    font-family: @figures;
+    font-size: 1.067rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    white-space: nowrap;
+    color: var(--text-dim);
+
+    &.end {
+        text-align: end;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+.about {
+    display: flex;
+    flex-direction: row;
+    gap: 0.8rem;
+    min-height: 1.867rem;
+    margin-top: 0.133rem;
+    font-size: 1.067rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.867rem;
+    white-space: nowrap;
+    color: var(--text-dim);
+}
+
+.share-prompt {
+    width: 30rem;
+    max-width: 100%;
+}
+
+@media only screen and (max-width: @two-rows) {
+    .deck {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.667rem 1.333rem;
+        height: auto;
+        padding-block: 1.067rem;
+
+        .slots {
+            grid-column: ~"2 / -1";
+            justify-self: start;
+            max-width: 100%;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .play {
+        transition: none;
+    }
+}

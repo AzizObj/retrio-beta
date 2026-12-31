@@ -1,0 +1,253 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.spotlight {
+    position: relative;
+    // Under the rows, so the first of them stands on the foot of the picture.
+    z-index: -1;
+    // What is left over the first row, so the posters of that row are never cut by the end of the window.
+    block-size: ~"max(var(--hero-min), calc(var(--dynamic-viewport-height) - var(--home-row-height)))";
+    padding: 1.6rem var(--home-inset) 2.133rem;
+    overflow: visible;
+}
+
+// From one edge of the window to the other, also behind the navigation. Its foot goes on behind the first row and melts into
+// the scene of the theme.
+.picture {
+    position: absolute;
+    inset-block: 0 -7.2rem;
+    inset-inline: calc(-1 * var(--rail-room, 0rem)) 0;
+    mask-image: linear-gradient(180deg, #000 56%, rgba(0, 0, 0, 0.86) 66%, rgba(0, 0, 0, 0.5) 79%, rgba(0, 0, 0, 0.16) 91%, transparent);
+}
+
+.shade {
+    background:
+        linear-gradient(calc(90deg * var(--reading-direction)), color-mix(in srgb, var(--background-color-primary) 86%, transparent), color-mix(in srgb, var(--background-color-primary) 58%, transparent) 28%, transparent 62%),
+        linear-gradient(0deg, color-mix(in srgb, var(--background-color-primary) 84%, transparent), color-mix(in srgb, var(--background-color-primary) 56%, transparent) 34%, transparent 66%);
+}
+
+.stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    container: stage / size;
+}
+
+.words {
+    // Half of a wide picture at most, so it has the other half for itself.
+    max-inline-size: ~"max(48rem, 54%)";
+    overflow: visible;
+    text-align: start;
+    animation: words-arrive 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.title {
+    .whole-letters();
+
+    // The whole name is there: a long one gets smaller letters.
+    --lines: 2;
+    --smallest-fit: 0.4;
+
+    // The line is as high as the letters, so their tops and tails need room of their own.
+    padding-block: 0.2em;
+    margin-block: -0.2em calc(1.067rem - 0.2em);
+    text-align: -webkit-match-parent;
+    font: 500 ~"calc(min(7.2rem, var(--dynamic-viewport-height) * 0.1) * var(--fit, 1))/1" 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-shadow: 0 2px 26px var(--drop-shadow-color);
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.467rem;
+    min-block-size: 1.4em;
+    overflow: visible;
+    font-size: 1.267rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+
+    span { .whole-letters(); font: inherit; }
+}
+
+// The same place for every title, so an eye that goes along them finds the scores without looking for them.
+.scores {
+    --imdb-height: 2.133rem;
+    --imdb-size: 2.4rem;
+    --imdb-gap: 0.467rem;
+    --scores-gap: 1.6rem;
+
+    margin-block-start: 0.667rem;
+    font-size: 1.267rem;
+    font-weight: 700;
+    color: var(--foreground-color-primary);
+}
+
+.description {
+    .room-under-the-last-line();
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    max-inline-size: 50rem;
+    margin-block-start: 0.8rem;
+    overflow: hidden;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+
+    &:empty { display: none; }
+}
+
+.deck {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.933rem;
+    margin-block-start: 1.867rem;
+    overflow: visible;
+}
+
+.primary, .secondary {
+    .key-size();
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: 0.667rem;
+    white-space: nowrap;
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+}
+
+.primary {
+    .main-key();
+
+    font-size: 1.267rem;
+}
+
+.secondary { .raised-key(); }
+
+// One key for every suggestion, like the ones that change the channel of a set. The chosen one is cream, as everywhere.
+.channels {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+    overflow: visible;
+}
+
+.channel {
+    .raised-key(2px);
+
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.667rem;
+    block-size: 2.667rem;
+    border-radius: 0.8rem;
+    font: 600 1.133rem/1 'NoirTechnical', sans-serif;
+
+    &[aria-current="true"] { .cream-face(2px); }
+}
+
+// Where the numbers have no room, small marks do the same.
+@container stage (max-width: 68rem) {
+    .channel {
+        inline-size: 1.333rem;
+        block-size: 0.667rem;
+        border-radius: 0.4rem;
+        font-size: 0;
+
+        &:not([aria-current="true"]) { background: color-mix(in srgb, var(--foreground-color-primary) 34%, transparent); }
+    }
+}
+
+@container stage (max-width: 52rem) {
+    .channels { display: none; }
+}
+
+@container stage (max-width: 36rem) {
+    .secondary ~ .secondary { display: none; }
+}
+
+@keyframes words-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(0.533rem);
+    }
+}
+
+.sentinel {
+    position: absolute;
+    inset-block-end: 0;
+    block-size: 1px;
+    inline-size: 1px;
+    pointer-events: none;
+}
+
+// The words are as many as there is room for. How high the picture is depends on the window, on the size of the interface and
+// on the size of the posters, so it is asked itself and not the window.
+@container stage (max-height: 30rem) {
+    .description { -webkit-line-clamp: 2; }
+}
+
+@container stage (max-height: 25rem) {
+    .description { display: none; }
+}
+
+// One line for the name, and it may be as long as the page.
+@container stage (max-height: 20rem) {
+    .words { max-inline-size: 100%; }
+
+    .title { --lines: 1; }
+
+    .deck { margin-block-start: 1.2rem; }
+}
+
+// Where the words will be. A list that answers at once never shows it.
+.waiting {
+    display: flex;
+    flex-direction: column;
+    gap: 1.067rem;
+    margin-block-end: 6rem;
+    animation: waiting-arrives 400ms 500ms ease-out both;
+
+    > * {
+        inline-size: 34rem;
+        max-inline-size: 40%;
+        block-size: 1.2rem;
+        border-radius: 0.4rem;
+        background: color-mix(in srgb, var(--foreground-color-primary) 9%, transparent);
+    }
+
+    .waiting-title {
+        inline-size: 24rem;
+        block-size: 4rem;
+    }
+}
+
+@keyframes waiting-arrives {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .words { animation: none; }
+}
+
+:global(html[data-ui-motion="off"]) .words { animation: none; }

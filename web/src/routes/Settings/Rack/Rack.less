@@ -1,0 +1,251 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+@out: 2rem;
+
+@keyframes pull-out {
+    from { transform: translateX(calc(-1 * @out * var(--reading-direction))); }
+    to { transform: none; }
+}
+
+@keyframes push-in {
+    from { transform: translateX(calc(@out * var(--reading-direction))); }
+    to { transform: none; }
+}
+
+.cream(@amount) {
+    color: color-mix(in srgb, var(--foreground-color-primary) @amount, transparent);
+}
+
+.metal(@top, @middle, @bottom) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) (100% - @top), var(--foreground-color-primary)) 0%, color-mix(in srgb, var(--background-color-primary) (100% - @middle), var(--foreground-color-primary)) 46%, color-mix(in srgb, var(--background-color-primary) (100% - @bottom), var(--foreground-color-primary)) 100%);
+}
+
+// Wider than the rack, so the spine that is out is not cut when the rack scrolls.
+.rack-container {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.rack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    inline-size: 28.8rem;
+    padding: 0.933rem 0.933rem 1.2rem;
+    border-radius: 1.467rem;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) 38%, black) 0%, color-mix(in srgb, var(--background-color-primary) 66%, black) 100%);
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.9), inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 9%, transparent);
+    overflow: visible;
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.467rem;
+    overflow: visible;
+}
+
+.spine {
+    .focus-ring(2px);
+    .metal(15%, 9%, 3.5%);
+
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    block-size: 4.4rem;
+    padding-block: 0.533rem;
+    padding-inline: 0.533rem 0.933rem;
+    border-radius: 0.533rem;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 26%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--foreground-color-primary) 4%, transparent), 0 4px 0 var(--lip), 0 10px 14px rgba(0, 0, 0, 0.5);
+    overflow: visible;
+
+    &.back {
+        animation: push-in @press;
+    }
+
+    &:hover:not(.open) .label {
+        background: var(--key-top);
+    }
+}
+
+.label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    block-size: 100%;
+    border-radius: 5px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--background-color-primary) 99%, var(--foreground-color-primary)) 0%, color-mix(in srgb, var(--background-color-primary) 96.5%, var(--foreground-color-primary)) 100%);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.symbol {
+    .cream(80%);
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 3.467rem;
+    block-size: 100%;
+    margin-inline-end: 1.067rem;
+    background: color-mix(in srgb, var(--foreground-color-primary) 9%, transparent);
+
+    .icon {
+        inline-size: 1.467rem;
+        block-size: 1.467rem;
+    }
+}
+
+.text {
+    .whole-letters();
+    flex: 1;
+    padding-inline-end: 0.533rem;
+
+    .name {
+        .cut-at-the-side();
+        .cream(88%);
+
+        font-size: 1.267rem;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .summary {
+        .cut-at-the-side();
+        .cream(62%);
+
+        font-size: 0.933rem;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+}
+
+.holes {
+    flex: none;
+    display: flex;
+    gap: 0.533rem;
+    margin-inline-start: 0.933rem;
+    overflow: visible;
+}
+
+.hole {
+    position: relative;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--background-color-primary) 28%, black);
+    box-shadow: inset 0 2px 3px #000, 0 1px 0 color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
+}
+
+// The section that is open stands out of the rack and looks at its page.
+.spine.open {
+    z-index: 1;
+    block-size: 5.067rem;
+    margin-inline: @out -3.067rem;
+    background: linear-gradient(180deg, var(--signal-top) 0%, var(--signal) 46%, var(--signal-bottom) 100%);
+    box-shadow: inset 0 1px 0 var(--signal-light), 0 5px 0 color-mix(in srgb, var(--signal) 54%, black), 0 20px 30px rgba(0, 0, 0, 0.6);
+    animation: pull-out @press;
+
+    .label {
+        background: linear-gradient(180deg, color-mix(in srgb, var(--foreground-color-primary) 60%, white) 0%, color-mix(in srgb, var(--foreground-color-primary) 96%, black) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .symbol {
+        color: var(--background-color-primary);
+        background: color-mix(in srgb, var(--background-color-primary) 10%, transparent);
+    }
+
+    .name {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--background-color-primary);
+    }
+
+    .holes {
+        gap: 0.333rem;
+        margin-inline-start: 0.8rem;
+    }
+
+    .hole {
+        inline-size: 1.667rem;
+        block-size: 1.667rem;
+        background: color-mix(in srgb, var(--background-color-primary) 80%, black);
+        box-shadow: inset 0 1px 2px #000, 0 1px 0 var(--signal-light);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-block-start: 32%;
+            inset-inline-end: 12%;
+            inline-size: 36%;
+            block-size: 36%;
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--foreground-color-primary) 60%, white);
+        }
+    }
+}
+
+// Only the symbols fit beside the page.
+@media (min-width: (@xsmall + 1)) and (max-width: @small) {
+    .rack {
+        inline-size: 6rem;
+        padding-inline: 0.533rem;
+    }
+
+    .spine {
+        padding-inline: 0.4rem;
+    }
+
+    .symbol {
+        inline-size: 100%;
+        margin: 0;
+    }
+
+    .text, .holes {
+        display: none;
+    }
+
+    .spine.open {
+        margin-inline: 0.533rem -0.533rem;
+    }
+}
+
+@media (max-height: 819px) {
+    .rack {
+        gap: 1.2rem;
+    }
+
+    .spine {
+        block-size: 3.6rem;
+    }
+
+    .spine.open {
+        block-size: 4.2rem;
+    }
+}
+
+// The whole page is the rack.
+@media (max-width: @xsmall) {
+    .rack {
+        inline-size: 100%;
+    }
+
+    .spine {
+        block-size: 4.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spine, .spine.open {
+        animation: none;
+    }
+}

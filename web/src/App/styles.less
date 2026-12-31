@@ -1,0 +1,494 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+// One file holds every weight. Without the range the browser draws them all as regular and fakes the bold.
+@font-face {
+    font-family: 'PlusJakartaSans';
+    src: url('/assets/fonts/PlusJakartaSans.ttf') format('truetype');
+    font-weight: 200 800;
+}
+
+// The Arabic letters of every font, from Noto Sans Arabic: one file with every weight from 100 to 900, so the text
+// weight option has room in Arabic too. The Latin letters stay with the font that was chosen.
+@font-face {
+    font-family: 'NoirArabic';
+    src: url('/assets/fonts/NotoSansArabic.ttf') format('truetype');
+    font-weight: 100 900;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+// The fonts of the Technical and Classic choices. The ones of Windows, Bahnschrift and Sitka, reach a page with one
+// or three weights only, so the text weight option could not change them.
+@font-face {
+    font-family: 'NoirTechnical';
+    src: url('/assets/fonts/SofiaSansSemiCondensed.ttf') format('truetype');
+    font-weight: 1 1000;
+    // Its small letters are lower than those of Jakarta (0.487 of the size, against 0.536); this makes them meet.
+    size-adjust: 110%;
+}
+
+@font-face {
+    font-family: 'NoirClassic';
+    src: url('/assets/fonts/Newsreader.ttf') format('truetype');
+    font-weight: 200 800;
+    // Between the heights of its small letters (0.426 of the size, against 0.536 for Jakarta) and its capitals
+    // (0.670, against 0.745), so neither looks out of place.
+    size-adjust: 117%;
+}
+
+@font-face {
+    font-family: 'TwemojiFlags';
+    src: url('/assets/fonts/TwemojiFlags.woff2') format('woff2');
+    unicode-range: U+1F1E6-1F1FF;
+}
+
+:global {
+    @import (once, less) '~stremio/common/animations.less';
+    @import (once, less) '~stremio-router/styles.css';
+}
+
+// iOS pads the bottom inset more than needed, so we deduce the actual inset size when using the webapp
+@calculated-bottom-safe-inset: ~"min(calc(env(safe-area-inset-bottom, 0rem) / var(--interface-scale)), max(1rem, calc(var(--viewport-height-diff) - var(--safe-area-inset-top))))";
+
+// Viewport sizes
+@viewport-width: ~"calc(100vw / var(--interface-scale))";
+@viewport-height: ~"calc(100vh / var(--interface-scale))";
+
+// HTML sizes
+@html-width: ~"calc(max(var(--small-viewport-width), var(--dynamic-viewport-width)))";
+@html-height: ~"calc(max(var(--small-viewport-height), var(--dynamic-viewport-height)))";
+@html-standalone-width: ~"calc(max(100%, var(--large-viewport-width)))";
+@html-standalone-height: ~"calc(max(100%, var(--large-viewport-height)))";
+
+// Safe area insets
+@safe-area-inset-top: calc(env(safe-area-inset-top, 0rem) / var(--interface-scale));
+@safe-area-inset-right: calc(env(safe-area-inset-right, 0rem) / var(--interface-scale));
+@safe-area-inset-bottom: calc(env(safe-area-inset-bottom, 0rem) / var(--interface-scale));
+@safe-area-inset-left: calc(env(safe-area-inset-left, 0rem) / var(--interface-scale));
+
+@top-overlay-size: 0rem;
+@bottom-overlay-size: 0rem;
+@overlap-size: 3rem;
+@transparency-gradient-pad: 6rem;
+
+:root {
+    --interface-scale: 1;
+    --landscape-shape-ratio: 0.5625;
+    --poster-shape-ratio: 1.464;
+    --scroll-bar-size: 6px;
+    --horizontal-nav-bar-size: 0rem;
+    --vertical-nav-bar-size: 76px;
+    --focus-outline-size: 2px;
+    // A theme may set "--signal-background-color" and "--signal-foreground-color": one color for what plays, what was watched and the page that is open.
+    // Where they are used, the color that was there before is the fallback, so a theme without them looks as it did.
+    --audio-boost-paint: linear-gradient(to right,
+        var(--foreground-color-primary) 0%,
+        var(--foreground-color-primary) 50%,
+        var(--warning-color) 75%,
+        var(--danger-color) 100%);
+    --color-facebook: #1877F1;
+    --color-x: #000000;
+    --color-reddit: #FF4500;
+    --color-imdb: #f5c518;
+    --color-trakt: rgb(255, 255, 255);
+    --color-placeholder: #60606080;
+    --color-placeholder-text: color-mix(in srgb, var(--foreground-color-primary) 50%, transparent);
+    --color-placeholder-background: var(--surface-background-color);
+    --player-foreground-color: rgba(255, 255, 255, 0.9);
+    --background-color-primary: rgba(12, 11, 17, 1);
+    --background-color-secondary: rgba(26, 23, 62, 1);
+    --foreground-color-primary: rgba(255, 255, 255, 0.9);
+    --foreground-color-secondary: rgb(202, 196, 208);
+    --accent-color: rgb(123, 91, 245);
+    --action-color: rgba(34, 179, 101, 1);
+    --notice-color: rgba(246, 199, 0, 1);
+    --notice-foreground-color: rgb(12, 11, 17);
+    --surface-background-color: rgba(255, 255, 255, 0.05);
+    --modal-background-color: rgba(15, 13, 32, 1);
+    --outer-glow: 0px 0px 15px color-mix(in srgb, var(--accent-background-color) 37%, transparent);
+    --warning-color: rgba(255, 165, 0, 1);
+    --danger-color: rgba(220, 38, 38, 1);  
+    --border-radius: 0.75rem;
+
+    // The tones of the shared parts (common/parts.less). Each is a mix, so every theme gets its own.
+    // The quiet colors that tell add-ons apart. Cream letters can be read on all of them.
+    --tint-1: #7a5f2b;
+    --tint-2: #2e4f63;
+    --tint-3: #6a2f33;
+    --tint-4: #4c5a36;
+    --tint-5: #55425f;
+    --tint-6: #2d5b55;
+    --tint-7: #4b535e;
+    --tint-8: #6b4a35;
+    --text-dim: color-mix(in srgb, var(--foreground-color-primary) 66%, transparent);
+    --text-faint: color-mix(in srgb, var(--foreground-color-primary) 58%, transparent);
+    --line: color-mix(in srgb, var(--foreground-color-primary) 12%, transparent);
+    --hair: color-mix(in srgb, var(--foreground-color-primary) 9%, transparent);
+    --slot-line: color-mix(in srgb, var(--foreground-color-primary) 16%, transparent);
+    --slot-edge: color-mix(in srgb, var(--foreground-color-primary) 26%, transparent);
+    --ground-deep: color-mix(in srgb, var(--background-color-primary) 72%, black);
+    --slot: color-mix(in srgb, var(--background-color-primary) 76%, black);
+    --lip: color-mix(in srgb, var(--background-color-primary) 52%, black);
+    --key-top: color-mix(in srgb, var(--background-color-primary) 91%, var(--foreground-color-primary));
+    --key-bottom: color-mix(in srgb, var(--background-color-primary) 95.5%, var(--foreground-color-primary));
+    --key-top-hover: color-mix(in srgb, var(--background-color-primary) 85%, var(--foreground-color-primary));
+    --key-bottom-hover: color-mix(in srgb, var(--background-color-primary) 91%, var(--foreground-color-primary));
+    --key-off: color-mix(in srgb, var(--background-color-primary) 98%, var(--foreground-color-primary));
+    --key-light: color-mix(in srgb, var(--foreground-color-primary) 10%, transparent);
+    --key-light-hover: color-mix(in srgb, var(--foreground-color-primary) 20%, transparent);
+    --plate-top: color-mix(in srgb, var(--background-color-primary) 92%, var(--foreground-color-primary));
+    --plate-bottom: color-mix(in srgb, var(--background-color-primary) 96.5%, var(--foreground-color-primary));
+    --cream-bottom: color-mix(in srgb, var(--foreground-color-primary) 89%, black);
+    --cream-lip: color-mix(in srgb, var(--foreground-color-primary) 54%, black);
+    // The one accent with a meaning: playing, the main key of a page, the one chosen of a group.
+    --signal: var(--signal-background-color, var(--accent-background-color));
+    --signal-text: var(--signal-foreground-color, var(--accent-foreground-color));
+    --signal-deep: color-mix(in srgb, var(--signal) 64%, black);
+    --signal-top: color-mix(in srgb, var(--signal) 96%, white);
+    --signal-bottom: color-mix(in srgb, var(--signal) 90%, black);
+    --signal-hover: color-mix(in srgb, var(--signal) 97%, white);
+    --signal-top-hover: color-mix(in srgb, var(--signal) 92%, white);
+    --signal-light: color-mix(in srgb, var(--signal) 40%, rgba(255, 255, 255, 0.4));
+    --signal-light-hover: color-mix(in srgb, var(--signal) 20%, rgba(255, 255, 255, 0.55));
+
+    // For a move along the line of reading: 1 to the right, -1 to the left.
+    --reading-direction: 1;
+
+    --top-overlay-size: @top-overlay-size;
+    --bottom-overlay-size: @bottom-overlay-size;
+    --overlap-size: @overlap-size;
+    --transparency-gradient-pad: @transparency-gradient-pad;
+    --safe-area-inset-top: @safe-area-inset-top;
+    --safe-area-inset-right: @safe-area-inset-right;
+    --safe-area-inset-bottom: @safe-area-inset-bottom;
+    --safe-area-inset-left: @safe-area-inset-left;
+    --dynamic-viewport-width: @viewport-width;
+    --dynamic-viewport-height: @viewport-height;
+    --large-viewport-width: @viewport-width;
+    --large-viewport-height: @viewport-height;
+    --small-viewport-width: @viewport-width;
+    --small-viewport-height: @viewport-height;
+    --viewport-height-diff: calc(100vh - 100vh);
+
+    @supports (height: 100dvh) {
+        --dynamic-viewport-width: calc(100dvw / var(--interface-scale));
+        --dynamic-viewport-height: calc(100dvh / var(--interface-scale));
+    }
+
+    @supports (height: 100lvh) {
+        --large-viewport-width: calc(100lvw / var(--interface-scale));
+        --large-viewport-height: calc(100lvh / var(--interface-scale));
+    }
+
+    @supports (height: 100svh) {
+        --small-viewport-width: calc(100svw / var(--interface-scale));
+        --small-viewport-height: calc(100svh / var(--interface-scale));
+    }
+
+    @supports (height: 100lvh) and (height: 100svh) {
+        --viewport-height-diff: calc((100lvh - 100svh) / var(--interface-scale));
+    }
+
+    @media (display-mode: standalone) {
+        --safe-area-inset-bottom: @calculated-bottom-safe-inset;
+    }
+}
+
+[dir="rtl"] {
+    --reading-direction: -1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-size: 1rem;
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    outline: none;
+    list-style: none;
+    user-select: none;
+    text-decoration: none;
+    appearance: none;
+    background: none;
+    box-shadow: none;
+    overflow: hidden;
+    word-break: break-word;
+    word-spacing: inherit;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-background-color) transparent;
+}
+
+::-webkit-scrollbar {
+    width: var(--scroll-bar-size);
+    height: var(--scroll-bar-size);
+}
+
+::-webkit-scrollbar-thumb {
+    border-radius: var(--scroll-bar-size);
+    background-color: var(--surface-background-color);
+
+    &:hover {
+        background-color: var(--slot-edge);
+    }
+}
+
+::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    * {
+        scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+svg {
+    overflow: visible;
+}
+
+::view-transition-group(root) {
+    animation-duration: 0.1s;
+}
+
+html {
+    zoom: var(--interface-scale);
+    width: @html-width;
+    height: @html-height;
+    font-family: 'PlusJakartaSans', 'NoirArabic', 'Segoe UI', 'Arial', 'Helvetica', 'TwemojiFlags', 'sans-serif';
+    font-weight: 400;
+    color: var(--foreground-color-primary);
+    overflow: auto;
+    overscroll-behavior: none;
+    user-select: none;
+    touch-action: manipulation;
+    background-color: var(--background-color-primary);
+    // The space of PlusJakartaSans is so narrow that small words run together.
+    word-spacing: 0.09em;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (display-mode: standalone) {
+        width: @html-standalone-width;
+        height: @html-standalone-height;
+        -webkit-touch-callout: none;
+    }
+
+    body {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(41deg, var(--background-color-primary) 0%, var(--background-color-secondary) 100%);
+        -webkit-font-smoothing: antialiased;
+
+        :global(#app) {
+            position: relative;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+
+            .toasts-container {
+                position: absolute;
+                top: calc(max(1.6rem, 1.2 * var(--horizontal-nav-bar-size)) + var(--safe-area-inset-top));
+                inset-inline-end: calc(1.6rem + var(--safe-area-inset-right));
+                bottom: calc(1.2 * var(--horizontal-nav-bar-size) + var(--safe-area-inset-bottom, 0rem));
+                inset-inline-start: auto;
+                z-index: 1;
+                padding: 0 calc(0.5 * var(--horizontal-nav-bar-size));
+                overflow: visible;
+                scrollbar-width: none;
+                pointer-events: none;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+            }
+
+            .tooltip-container {
+                height: 2.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 1.5rem;
+                color: var(--foreground-color-primary);
+                border-radius: var(--border-radius);
+                background-color: var(--plate-top);
+                box-shadow: inset 0 0 0 1px var(--line), 0 8px 18px rgba(0, 0, 0, 0.5);
+                transition: opacity 0.1s ease-out;
+            }
+
+            .updater-banner-container {
+                z-index: 1;
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: max(1.6rem, var(--floating-nav-clearance, 0rem));
+                margin-inline: auto;
+                width: fit-content;
+                max-width: calc(100% - 4rem);
+
+                @media only screen and (max-width: @minimum) {
+                    width: auto;
+                    max-width: none;
+                    left: 0.5rem;
+                    right: 0.5rem;
+                    bottom: calc(var(--vertical-nav-bar-size) + var(--safe-area-inset-bottom) + 0.5rem);
+                }
+            }
+
+            .router {
+                position: relative;
+                width: 100%;
+                height: 100%;
+
+                :global(.modals-container) {
+                    width: 0;
+                    height: 0;
+                }
+
+                :global(.modals-container .modal-container) {
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    bottom: 0;
+                    left: 0;
+                    z-index: 1;
+                    overflow: hidden;
+                }
+            }
+        }
+    }
+}
+
+// The poster size of the settings: the share of the largest size, and how many more of them stand beside each other.
+html {
+    --poster-share: 0.885;
+    --more-posters: 1;
+
+    &[data-ui-posters="small"] { --poster-share: 0.783; --more-posters: 2; }
+    &[data-ui-posters="large"] { --poster-share: 1; --more-posters: 0; }
+}
+
+// Whether the names of the titles stand under their posters. A finger has nothing to point with, so there they always do.
+html {
+    --names-in-sight: 1;
+
+    @media (hover: hover) {
+        &[data-ui-names="hover"] { --names-in-sight: 0; }
+    }
+}
+
+// The letters follow the width in a straight line and never jump. getZoom in common/interfaceScale.ts counts on these numbers.
+html {
+    font-size: clamp(14px, calc(10.67px + 0.2083 * var(--dynamic-viewport-width) / 100), 18px);
+}
+
+@media only screen and (max-width: @xsmall) {
+    html {
+        body {
+            :global(#app) {
+                .toasts-container {
+                    inset-inline-end: 0;
+                    padding: 0 1rem;
+                }
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    :root {
+        --vertical-nav-bar-size: 4rem;
+        --bottom-overlay-size: 6rem;
+    }
+}
+
+// The parts that every layout shares.
+:root {
+    --poster-gap: 1rem;
+    --panel-blur: 22px;
+    --panel-fill: color-mix(in srgb, var(--modal-background-color) 44%, transparent);
+    --panel-edge: color-mix(in srgb, var(--foreground-color-primary) 16%, transparent);
+}
+
+// A link or a key shows that the keyboard or the remote is on it, unless its own style shows it in another way.
+:global(:where(a, button):where(:focus-visible)) {
+    outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+}
+
+// The name of a film is written in its own direction, and still stands where the page starts.
+// Only the prefixed name works here: Chromium drops the line with the plain one.
+:global(:where([dir="auto"])) {
+    text-align: -webkit-match-parent;
+}
+
+// So is what a person types: "Mamma Mia!" keeps its mark at the end in an Arabic page, which an empty field still starts from the right.
+:global(:where(input:not([dir]))) {
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+}
+
+// Chromium leaves out the "…" of a cut text that stands at its own end, unless there is room for it there.
+:global([dir="rtl"] p[dir="auto"]:dir(ltr)) {
+    margin-inline-end: -1.2em;
+    padding-inline-end: 1.2em;
+}
+
+// Arrows that lead back and on. An arrow that points up or down has its own transform.
+:where([dir="rtl"] [data-turns]) {
+    transform: scaleX(var(--reading-direction));
+}
+
+:global(html[lang="ar-AR"]) {
+    // Arabic letters reach higher and lower than Latin ones, and the fonts do not count that by themselves.
+    line-height: 1.45;
+
+    button, input, textarea {
+        line-height: inherit;
+    }
+
+    * {
+        // Space between the letters would take the Arabic ones apart.
+        letter-spacing: normal !important;
+    }
+}
+
+// tools/postcss/textWeight.js adds this step to every weight in the app.
+:global(html[data-ui-weight="bold"]) {
+    --text-weight-shift: 200;
+}
+
+:global(html[data-ui-font="classic"]) {
+    font-family: 'NoirClassic', 'NoirArabic', 'TwemojiFlags', serif;
+}
+
+@media @desktop {
+    // The dock covers the end of the lists, so they get this much more room.
+    :global(html[data-ui-layout="dock"]) {
+        --vertical-nav-bar-size: 0rem;
+        --floating-nav-clearance: 8rem;
+    }
+}
+
+// Twice the root, so they win over the colors of the palette.
+:global(:root:root[data-theme="retrio"]) {
+    // The identity has one accent, and it has one meaning. All the rest is cream on black.
+    --signal-background-color: #bc4b00;
+    --signal-foreground-color: #f6efd9;
+    --notice-color: #f6efd9;
+    --success-color: #f6efd9;
+    --warning-color: #e0b341;
+    --warning-foreground-color: #151412;
+    --danger-color: #e0b341;
+}
+
+// A finger has nothing to hover with.
+@media only screen and (max-width: @xsmall) and (hover: none) {
+    html body :global(#app) .tooltip-container {
+        display: none;
+    }
+}

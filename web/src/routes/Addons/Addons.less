@@ -1,0 +1,155 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.addons {
+    --page-inset: 3.733rem;
+    --page-end: 4.8rem;
+
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.head {
+    .page-head();
+}
+
+.page-title {
+    .page-title();
+
+    // A width of its own, and not that of its letters, because they get smaller to fit in it. The search gives way first.
+    flex: 1 1 11rem;
+}
+
+.select {
+    flex: 0 8 auto;
+    min-inline-size: 9rem;
+    max-inline-size: 13rem;
+}
+
+.search {
+    flex: 0 20 15.333rem;
+    min-inline-size: 9rem;
+}
+
+.add {
+    .key-size();
+    .raised-key();
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.667rem;
+
+    .icon {
+        flex: none;
+        inline-size: 1.333rem;
+        block-size: 1.333rem;
+        color: currentColor;
+    }
+
+    .add-label {
+        .whole-letters();
+        font-size: inherit;
+        white-space: nowrap;
+        color: inherit;
+    }
+}
+
+.nothing {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    padding-block: 2.4rem var(--floating-nav-clearance, 0rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.body {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    gap: 2.133rem;
+    padding-block-start: 2.933rem;
+    padding-inline: var(--page-inset) calc(var(--page-end) - 0.667rem);
+    overflow: visible;
+}
+
+// The room around it is for the outline of the chosen row.
+.list {
+    flex: 1 1 0;
+    min-inline-size: 26rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-block-start: -0.667rem;
+    padding: 0.667rem 0.667rem max(5.333rem, var(--floating-nav-clearance, 0rem));
+    scroll-padding-block: 0.667rem 5.333rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.block {
+    flex: none;
+    block-size: 6.133rem;
+    border-radius: 1.333rem;
+    background: color-mix(in srgb, var(--foreground-color-primary) 5%, transparent);
+}
+
+.no-match {
+    padding: 2rem 1.333rem;
+    font-size: 1.333rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+@media (max-width: @small) {
+    .add {
+        inline-size: 3.467rem;
+        justify-content: center;
+        padding: 0;
+
+        .add-label {
+            display: none;
+        }
+    }
+}
+
+@media (max-width: @xsmall) {
+    .list {
+        min-inline-size: 0;
+        margin-inline-start: -1.333rem;
+    }
+}
+
+@media (max-width: @xxsmall) {
+    .addons {
+        --page-inset: 1.333rem;
+        --page-end: 1.333rem;
+    }
+
+    .head {
+        flex-wrap: wrap;
+        margin-block-start: 1.333rem;
+    }
+
+    .page-title {
+        flex-basis: 100%;
+    }
+
+    .search {
+        flex-grow: 1;
+    }
+
+    .list {
+        margin-inline-start: -0.667rem;
+    }
+}

@@ -1,0 +1,218 @@
+// Copyright (C) 2026 The Noir Authors
+
+@import (reference) '~stremio/common/parts.less';
+
+.moment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.333rem;
+    text-align: center;
+    overflow: visible;
+}
+
+// The tape is 900 wide and starts under the head of the cassette. It never turns with the reading direction.
+.art {
+    position: relative;
+    flex: none;
+    inline-size: min(60rem, 100%);
+    aspect-ratio: 900 / 320;
+    direction: ltr;
+    overflow: visible;
+
+    img {
+        position: absolute;
+        block-size: auto;
+    }
+
+    .tape {
+        top: 18.75%;
+        left: 0;
+        width: 100%;
+    }
+
+    .face {
+        top: 0;
+        left: 36.67%;
+        width: 26.67%;
+        filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    &.on-shelf {
+        inline-size: min(65.333rem, 100%);
+        aspect-ratio: 980 / 210;
+
+        .board {
+            .shelf-board();
+
+            position: absolute;
+            inset: auto 0 0;
+            height: 9.524%;
+        }
+
+        .face {
+            top: auto;
+            bottom: 8.571%;
+            left: 39.286%;
+            width: 22.449%;
+            filter: none;
+        }
+    }
+
+    &.on-line {
+        align-self: stretch;
+        inline-size: auto;
+        block-size: 24rem;
+        margin-inline: -1.333rem;
+        aspect-ratio: auto;
+
+        .tape {
+            top: auto;
+            bottom: 0;
+            height: 3.2rem;
+            // It comes out of the dark beside the menu.
+            mask-image: linear-gradient(calc(90deg * var(--reading-direction)), transparent, #000 7rem);
+        }
+
+        .face {
+            left: calc(50% - 13.067rem);
+            width: 28rem;
+        }
+
+        + .title {
+            font-size: 3.467rem;
+        }
+    }
+
+    &.on-shelf + .title {
+        margin-block-start: calc(3.867rem - 0.2em);
+    }
+}
+
+.title {
+    .whole-letters();
+    padding-block: 0.2em;
+    margin-block: calc(0.933rem - 0.2em) calc(0.933rem - 0.2em);
+    font: 500 4rem/1 'NoirClassic', 'NoirArabic', serif;
+    color: var(--foreground-color-primary);
+}
+
+.text {
+    .whole-letters();
+    max-inline-size: 48rem;
+    text-wrap: balance;
+    font-size: 1.333rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--foreground-color-primary) 88%, transparent);
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.067rem 0.933rem;
+    margin-block-start: 2rem;
+    overflow: visible;
+}
+
+.key {
+    .key-size();
+    .raised-key();
+
+    &.main {
+        .main-key();
+    }
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.667rem;
+    flex: none;
+
+    .large & {
+        block-size: 4.267rem;
+        font-size: 1.2rem;
+
+        &.main {
+            padding-inline: 3.067rem;
+            font-size: 1.4rem;
+        }
+    }
+
+    .icon {
+        flex: none;
+        inline-size: 1.267rem;
+        block-size: 1.267rem;
+        color: currentColor;
+    }
+}
+
+@media (max-height: 759px) {
+    .art {
+        inline-size: min(36rem, 100%);
+    }
+
+    .art.on-line {
+        block-size: 15.6rem;
+
+        .face {
+            left: calc(50% - 8.5rem);
+            width: 18.2rem;
+        }
+
+        + .title {
+            font-size: 2.667rem;
+        }
+    }
+
+    .on-shelf + .title.title {
+        margin-block-start: calc(1.6rem - 0.2em);
+    }
+
+    .title {
+        font-size: 3rem;
+    }
+}
+
+@media (max-height: 519px) {
+    .art {
+        inline-size: min(20rem, 100%);
+    }
+
+    .large {
+        margin-block-start: 1.2rem;
+    }
+}
+
+// The floating menu takes the last part of the window.
+@media (max-height: 899px) {
+    :global(html[data-ui-layout="dock"]) .art {
+        inline-size: min(36rem, 100%);
+
+        &.on-line {
+            inline-size: auto;
+            block-size: 15.6rem;
+
+            .face {
+                left: calc(50% - 8.5rem);
+                width: 18.2rem;
+            }
+        }
+
+        ~ .keys {
+            margin-block-start: 1.2rem;
+        }
+    }
+}
+
+@media (max-height: 700px) {
+    :global(html[data-ui-layout="dock"]) .art.on-line {
+        block-size: 10.4rem;
+
+        .face {
+            left: calc(50% - 5.6rem);
+            width: 12rem;
+        }
+    }
+}
