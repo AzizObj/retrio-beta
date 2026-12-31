@@ -4,7 +4,9 @@
 const STORAGE_KEY = 'first-start';
 
 type Profile = { auth: unknown, addons: { flags: { official?: boolean } }[] };
-export type Languages = { interfaceLanguage: 'ar-AR' | 'en-US', subtitlesLanguage: 'ara' | 'eng' };
+
+// The app opens in English with Arabic subtitles, whatever language Windows has.
+export const FIRST_LANGUAGES = { interfaceLanguage: 'en-US', subtitlesLanguage: 'ara' };
 
 // What was written while the app is open. Without room on the disk the question would never let go.
 let written: 'set' | 'done' | null = null;
@@ -37,11 +39,3 @@ export const areLanguagesSet = () => read() !== null;
 export const keepLanguages = () => {
     if (read() === null) write('set');
 };
-
-const isArabic = (language: string) => /^ar\b/i.test(language);
-
-// Many who read Arabic subtitles have Windows in English, and Arabic only as their second language.
-export const getLanguages = (ofWindows: readonly string[]): Languages => ({
-    interfaceLanguage: isArabic(ofWindows[0] ?? '') ? 'ar-AR' : 'en-US',
-    subtitlesLanguage: ofWindows.some(isArabic) ? 'ara' : 'eng',
-});

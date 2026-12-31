@@ -35,6 +35,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
             </div>
             <div className={styles['section']}>
                 {renderRow('person-outline', t('USER_PROFILES_SWITCH_PROFILE'), { href: '#/user-profiles' })}
+                {signedIn ? null : renderRow('library', t('MOVE_SHORT'), { href: '#/move' })}
                 {keepsFilms ? renderRow('download', t('DOWNLOADS'), { href: '#/downloads' }) : null}
                 {renderRow('link', t('PLAY_URL_MAGNET_LINK'), { onClick: playClipboard })}
                 {install !== null ? renderRow('download', t('INSTALL_APP'), { onClick: install }) : null}

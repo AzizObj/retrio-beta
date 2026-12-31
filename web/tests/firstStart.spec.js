@@ -59,12 +59,8 @@ describe('the first start', () => {
         expect(app.isFirstStart(NEW)).toBe(false);
     });
 
-    it('takes the languages of Windows, and Arabic subtitles for whoever has Arabic at all', () => {
-        const { getLanguages } = app;
-        expect(getLanguages(['ar-SA', 'en-US'])).toEqual({ interfaceLanguage: 'ar-AR', subtitlesLanguage: 'ara' });
-        expect(getLanguages(['en-US', 'ar'])).toEqual({ interfaceLanguage: 'en-US', subtitlesLanguage: 'ara' });
-        expect(getLanguages(['fr-FR', 'arn'])).toEqual({ interfaceLanguage: 'en-US', subtitlesLanguage: 'eng' });
-        expect(getLanguages([])).toEqual({ interfaceLanguage: 'en-US', subtitlesLanguage: 'eng' });
+    it('opens the app in English with Arabic subtitles', () => {
+        expect(app.FIRST_LANGUAGES).toEqual({ interfaceLanguage: 'en-US', subtitlesLanguage: 'ara' });
     });
 });
 

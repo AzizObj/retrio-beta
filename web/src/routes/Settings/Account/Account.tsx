@@ -3,8 +3,6 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
-import { usePlatform } from 'stremio/common/Platform';
-import { PERSON } from 'stremio/common/People';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { Avatar } from 'stremio/components';
 import { Group, Row, RowButton } from '../components';
@@ -12,7 +10,6 @@ import useIdentity from '../useIdentity';
 import useInstalled from '../useInstalled';
 import AvatarRow from './AvatarRow';
 import BackupRow from './BackupRow';
-import SyncRow from './SyncRow';
 import MoveRow from './MoveRow';
 import styles from './Account.less';
 
@@ -29,7 +26,6 @@ export const ACCOUNT_SETTINGS_URL ='https://www.stremio.com/acc-settings';
 const Account = ({ profile, dataExport }: Props) => {
     const { t } = useTranslation();
     const core = useCore();
-    const { shell } = usePlatform();
     const installed = useInstalled();
     const { userProfiles, accountProfiles } = useProfiles();
 
@@ -113,6 +109,9 @@ const Account = ({ profile, dataExport }: Props) => {
             }
             <Group title={t('SETTINGS_GROUP_YOUR_DATA')}>
                 {
+                    profile.auth === null || admin ? <MoveRow isGuest={profile.auth === null} /> : null
+                }
+                {
                     profile?.auth?.user &&
                         <Row
                             rowId={'export'}
@@ -123,14 +122,7 @@ const Account = ({ profile, dataExport }: Props) => {
                             <RowButton label={t('SETTINGS_DATA_EXPORT_BUTTON')} disabled={dataExport.loading} onClick={dataExport.start} />
                         </Row>
                 }
-                {
-                    // The first person looks after the device, and the folder is on it.
-                    PERSON === null && shell.capabilities.syncFolder ? <SyncRow /> : null
-                }
                 <BackupRow />
-                {
-                    profile.auth === null || admin ? <MoveRow isGuest={profile.auth === null} /> : null
-                }
             </Group>
             {
                 profile?.auth?.user && admin &&

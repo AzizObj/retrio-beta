@@ -17,7 +17,6 @@ import { translations as ratings } from './Ratings';
 import { translations as sourceChoice } from './SourceChoice';
 import { translations as subtitleFonts } from './SubtitleFonts';
 import { translations as subtitleSync } from './SubtitleSync';
-import sync from './Sync/translations';
 import trakt from './Trakt/translations';
 import { translations as watchProgress } from './WatchProgress';
 import messages from './messageTranslations';
@@ -29,7 +28,7 @@ import seekBar from '../routes/Player/ControlBar/SeekBar/translations';
 
 const ENGLISH = 'en-US';
 
-const OWN = [account, subtitleFonts, subtitleSync, animeUpscaler, customAvatar, customThemes, customInterface, watchProgress, films, ratings, playerExtras, sourceChoice, firstStart, moving, onDevice, backup, sync, trakt, details, seekBar, messages, screens, plain, settings];
+const OWN = [account, subtitleFonts, subtitleSync, animeUpscaler, customAvatar, customThemes, customInterface, watchProgress, films, ratings, playerExtras, sourceChoice, firstStart, moving, onDevice, backup, trakt, details, seekBar, messages, screens, plain, settings];
 
 const withOwn = (language: string, strings: ResourceKey): ResourceKey => Object.assign({}, strings, ...OWN.map((translations) => translations[language]));
 

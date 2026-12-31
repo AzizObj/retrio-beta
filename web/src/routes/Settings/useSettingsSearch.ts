@@ -6,7 +6,6 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { getOptionKeys } from 'stremio/common/CustomInterface';
 import { identity, useCustomThemes } from 'stremio/common/CustomThemes';
 import { useEngine, useOffersNames } from 'stremio/common/Films';
-import { PERSON } from 'stremio/common/People';
 import { useSourceChoice } from 'stremio/common/SourceChoice';
 import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 import { useProfiles } from 'stremio/common/useProfiles';
@@ -152,17 +151,13 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(lockProfile ? [{ terms: [`${t('SETTINGS_PROFILE_LOCK_TIMEOUT')} pin lock timeout security`], label: t('SETTINGS_PROFILE_LOCK_TIMEOUT'), page: `${PAGES.PROFILES}/${lockProfile._id}/more` }] : []),
             ],
             [PAGES.ACCOUNT]: [
-                auth !== null ?
-                    { terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }
-                    :
-                    { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
+                ...(auth !== null ? [{ terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }] : []),
                 row(PAGES.ACCOUNT, 'avatar', t('CUSTOM_AVATAR'), 'avatar photo image icon', t('CUSTOM_AVATAR_CHOOSE')),
                 ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'plan', t('SETTINGS_ACCOUNT_SETTINGS'), 'plan sessions billing', t('PROFILE_OPEN'))] : []),
                 ...(auth?.user?.email && accountAdmin ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON'))] : []),
-                ...(PERSON === null && shell.capabilities.syncFolder ? [row(PAGES.ACCOUNT, 'sync', t('SYNC'), 'cloud devices folder onedrive google drive dropbox', t('SYNC_CHOOSE'))] : []),
                 row(PAGES.ACCOUNT, 'backup', t('BACKUP'), 'export import restore file', `${t('BACKUP_SAVE')} ${t('BACKUP_RESTORE')}`),
-                ...(auth === null ? [row(PAGES.ACCOUNT, 'move', t('MOVE'), 'import transfer stremio nuvio library add-ons', t('MOVE_BUTTON'))] : []),
+                ...(auth === null ? [row(PAGES.ACCOUNT, 'move', t('MOVE'), `import transfer stremio nuvio library add-ons login signup account ${t('LOG_IN')}`, t('MOVE_BUTTON'))] : []),
                 ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'move', t('LEAVE_ACCOUNT'), 'guest local offline sign out move', t('LEAVE_ACCOUNT_BUTTON'))] : []),
                 ...(auth?.user && accountAdmin ? [
                     { terms: [`${t('SETTINGS_ACCOUNT_DELETION')} ${t('SETTINGS_DELETE_ACCOUNT')} delete remove close request`], label: t('SETTINGS_DELETE_ACCOUNT'), page: PAGES.ACCOUNT, row: 'deletion' },

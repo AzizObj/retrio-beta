@@ -55,13 +55,6 @@ const privacy: LegalText = {
                 ],
             },
             {
-                title: 'The same library on all your devices',
-                text: [
-                    'Only when you connect your devices, your library travels between them through a folder that you choose, such as one in OneDrive, or through our server where the app offers it. It is locked on your device before it leaves, and only your devices can read it.',
-                    'Our server knows how big it is and when it was saved. It forgets a library that nobody opened for 400 days, and yours as soon as you delete it.',
-                ],
-            },
-            {
                 title: 'New versions',
                 text: [
                     'The app asks our server whether there is a new version. It sends nothing about you or about what you watch.',
@@ -124,13 +117,6 @@ const privacy: LegalText = {
                 text: [
                     'عندما تطلب ذلك فقط، يدخل التطبيق إلى Stremio أو Nuvio بما تكتبه، ويقرأ مكتبتك وإضافاتك، ثم يخرج. لا يحتفظ بكلمة المرور، ولا يغيّر شيئًا هناك.',
                     'ولإكمال مكتبتك هنا، يسأل TMDB أو قائمة Stremio عن بعض الأعمال، ويسأل كل إضافة عن نفسها.',
-                ],
-            },
-            {
-                title: 'مكتبة واحدة على كل أجهزتك',
-                text: [
-                    'عندما تربط أجهزتك فقط، تنتقل مكتبتك بينها عبر مجلد تختاره، مثل مجلد في OneDrive، أو عبر خادمنا إن أتاحه التطبيق. تُقفل على جهازك قبل أن تخرج منه، ولا يقرؤها إلا أجهزتك.',
-                    'يعرف خادمنا حجمها ووقت حفظها فقط. وينسى أي مكتبة لم يفتحها أحد مدة 400 يوم، وينسى مكتبتك فور حذفها.',
                 ],
             },
             {

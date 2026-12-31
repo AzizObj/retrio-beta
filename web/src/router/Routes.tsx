@@ -58,10 +58,10 @@ const Routes = () => {
      * Replaced onRouteChange with following useEffect:
      */
     React.useEffect(() => {
-        // Handle redirect if user logs out
+        // Whoever signs out finds the way to bring their library, and can also just go back.
         if (previousAuthRef.current !== null && profile.auth === null) {
             previousAuthRef.current = profile.auth;
-            navigate('/intro', { replace: true });
+            navigate('/move', { replace: true });
         }
 
         // Handle redirect if user is logged in on intro screen
