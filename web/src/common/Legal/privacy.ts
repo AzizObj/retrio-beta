@@ -52,7 +52,6 @@ const privacy: LegalText = {
                 text: [
                     'Only when you ask for it, the app signs in to Stremio or Nuvio with what you type, reads your library and your add-ons, and signs out again. It keeps no password and changes nothing there.',
                     'To complete your library here, it asks TMDB or the list of Stremio about some of the titles, and each add-on about itself.',
-                    'If you sign in with a Stremio account instead, the app stays signed in until you log out. Your library, what you watched and your add-ons are then kept in that account too.',
                 ],
             },
             {
@@ -118,7 +117,6 @@ const privacy: LegalText = {
                 text: [
                     'عندما تطلب ذلك فقط، يدخل التطبيق إلى Stremio أو Nuvio بما تكتبه، ويقرأ مكتبتك وإضافاتك، ثم يخرج. لا يحتفظ بكلمة المرور، ولا يغيّر شيئًا هناك.',
                     'ولإكمال مكتبتك هنا، يسأل TMDB أو قائمة Stremio عن بعض الأعمال، ويسأل كل إضافة عن نفسها.',
-                    'وإذا سجّلت الدخول بحساب Stremio بدلًا من النقل، يبقى التطبيق متصلًا به حتى تسجّل الخروج. وتُحفظ مكتبتك وما شاهدته وإضافاتك في ذلك الحساب أيضًا.',
                 ],
             },
             {
